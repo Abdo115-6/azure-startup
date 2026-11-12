@@ -1,0 +1,14 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          # Shared configuration lives in backend/config-repo (override with CONFIG_REPO_PATH)
+          search-locations: ${CONFIG_REPO_PATH:file:./config-repo/,file:../config-repo/}

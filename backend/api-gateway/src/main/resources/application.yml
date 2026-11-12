@@ -1,0 +1,56 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origins: ${FRONTEND_URL:http://localhost:5173}
+                allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+                allowed-headers: "*"
+                allow-credentials: true
+          # Single entry point for the React frontend (cahier §7.2)
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/api/auth/**,/api/users/**,/api/roles/**
+            - id: company-service
+              uri: lb://company-service
+              predicates:
+                - Path=/api/company/**,/api/departments/**,/api/employees/**
+            - id: partner-service
+              uri: lb://partner-service
+              predicates:
+                - Path=/api/partners/**,/api/clients/**,/api/suppliers/**
+            - id: sales-service
+              uri: lb://sales-service
+              predicates:
+                - Path=/api/sales/**,/api/orders/**,/api/invoices/**
+            - id: accounting-service
+              uri: lb://accounting-service
+              predicates:
+                - Path=/api/accounting/**,/api/payments/**,/api/expenses/**,/api/reports/**
+            - id: document-ai-service
+              uri: lb://document-ai-service
+              predicates:
+                - Path=/api/documents/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
