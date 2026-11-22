@@ -1,0 +1,522 @@
+{
+  "info": {
+    "name": "SmartERP — Jalon 6 | Résilience et idempotence",
+    "description": "Tester A et B avec tous les services actifs. Pour C/D, appliquer manuellement les pannes décrites dans docs/jalon-6/DEMONSTRATION.md. Les statuts sont des attentes non vérifiées dans cet environnement.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "A — Normal et idempotence",
+      "item": [
+        {
+          "name": "01 — Créer commande (nouvelle clé)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/new",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idempotencyKey",
+                "value": "{{demoKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"demoKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const order = pm.response.json();",
+                  "pm.collectionVariables.set(\"demoOrderId\", String(order.id));",
+                  "pm.test(\"Commande PENDING\", () => pm.expect(order.status).to.eql(\"PENDING\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 — Consulter détail enrichi",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders/{{demoOrderId}}/detail",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const d = pm.response.json();",
+                  "pm.test(\"Détail connu\", () => pm.expect(String(d.id)).to.eql(pm.collectionVariables.get(\"demoOrderId\")));",
+                  "pm.test(\"Enrichi\", () => pm.expect(d.partnerName).not.to.be.null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 — Rejouer la même création (pas de doublon)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/new",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idempotencyKey",
+                "value": "{{demoKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const d = pm.response.json();",
+                  "pm.test(\"Même id !\", () => pm.expect(String(d.id)).to.eql(pm.collectionVariables.get(\"demoOrderId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 — Rejouer même clé avec contenu différent",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/new",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idempotencyKey",
+                "value": "{{demoKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 — Confirmer (jalon 5 préservé)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/{{demoOrderId}}/confirm",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Confirmée\", () => pm.expect(pm.response.json().status).to.eql(\"CONFIRMED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 — Reconfirmer (pas de 2e notification)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/{{demoOrderId}}/confirm",
+            "description": "",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Toujours confirmée\", () => pm.expect(pm.response.json().status).to.eql(\"CONFIRMED\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "B — Erreurs métier (services démarrés)",
+      "item": [
+        {
+          "name": "07 — Partenaire inconnu -> 404",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/new",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idempotencyKey",
+                "value": "{{unknownPartnerKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": 999999,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"unknownPartnerKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 — Partenaire suspendu -> 400",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/new",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idempotencyKey",
+                "value": "{{suspendedPartnerKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": 3,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"suspendedPartnerKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 — Stock insuffisant -> 400",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/new",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idempotencyKey",
+                "value": "{{noStockKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 9999\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"noStockKey\", pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "C — Panne (arrêter partner-service manuellement)",
+      "item": [
+        {
+          "name": "10 — Lire une commande avec partenaire OFF -> 200 dégradé",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders/{{demoOrderId}}/detail",
+            "description": "Avant l'arrêt, exécuter le détail de 02 pour alimenter Caffeine. Puis arrêter partner-service. Le résultat peut inclure des données en cache.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const d=pm.response.json();",
+                  "pm.test(\"Champs locaux disponibles\",()=>pm.expect(d.totalAmount).not.to.be.null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 — Créer avec nouvelle clé pendant panne -> 503",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/new",
+            "description": "Arrêter partner-service, attendre la désinscription Eureka. Le serveur ne valide pas la création avec un cache.",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idempotencyKey",
+                "value": "{{downPartnerKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"downPartnerKey\")) { pm.collectionVariables.set(\"downPartnerKey\", pm.variables.replaceIn(\"{{$guid}}\")); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", function () { pm.response.to.have.status(503); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "D — Panne produit (override dans CMD)",
+      "item": [
+        {
+          "name": "12 — Lire avec PRODUCT_FEIGN_URL vers port mort",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/orders/{{demoOrderId}}/detail",
+            "description": "Redémarrer sales-service avec PRODUCT_FEIGN_URL=http://127.0.0.1:18084 pour isoler le deuxième Feign.",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Champs locaux disponibles\",()=>pm.expect(pm.response.json().lines[0].unitPrice).not.to.be.null);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 — Créer pendant panne produit -> 503",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/orders/new",
+            "description": "",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "idempotencyKey",
+                "value": "{{downProductKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get(\"downProductKey\")) { pm.collectionVariables.set(\"downProductKey\", pm.variables.replaceIn(\"{{$guid}}\")); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", function () { pm.response.to.have.status(503); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "demoKey",
+      "value": ""
+    },
+    {
+      "key": "demoOrderId",
+      "value": "1"
+    },
+    {
+      "key": "downPartnerKey",
+      "value": ""
+    },
+    {
+      "key": "downProductKey",
+      "value": ""
+    }
+  ]
+}

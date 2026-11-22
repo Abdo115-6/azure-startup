@@ -1,8 +1,7 @@
 package com.smarterp.sales;
 
-import com.smarterp.sales.feign.PartnerClient;
+import com.smarterp.sales.feign.ResilientRemoteReads;
 import com.smarterp.sales.feign.PartnerDto;
-import com.smarterp.sales.feign.ProductClient;
 import com.smarterp.sales.notifications.OrderConfirmedEvent;
 import com.smarterp.sales.notifications.SalesNotificationOutbox;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,8 +21,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class SalesOrderConfirmationTest {
     @Mock SalesOrderRepository orderRepository;
-    @Mock PartnerClient partnerClient;
-    @Mock ProductClient productClient;
+    @Mock ResilientRemoteReads remoteReads;
+    @Mock IdempotencyKeyLocker idempotencyKeyLocker;
     @Mock SalesNotificationOutbox outbox;
     @InjectMocks SalesOrderService service;
 
@@ -46,7 +45,7 @@ class SalesOrderConfirmationTest {
         partner.setEmail("contact@atlas.example");
         partner.setName("Atlas SARL");
         partner.setState(1);
-        when(partnerClient.getPartnerById(1L)).thenReturn(partner);
+        when(remoteReads.partnerForWrite(1L)).thenReturn(partner);
         when(orderRepository.save(order)).thenReturn(order);
 
         SalesOrder result = service.confirmOrder(10L);
@@ -65,7 +64,7 @@ class SalesOrderConfirmationTest {
         order.setStatus(SalesOrder.OrderStatus.CONFIRMED);
         when(orderRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(order));
         assertEquals(SalesOrder.OrderStatus.CONFIRMED, service.confirmOrder(10L).getStatus());
-        verifyNoInteractions(partnerClient, outbox);
+        verifyNoInteractions(remoteReads, outbox);
     }
 
     @Test
@@ -73,7 +72,7 @@ class SalesOrderConfirmationTest {
         when(orderRepository.findByIdForUpdate(10L)).thenReturn(Optional.of(order));
         PartnerDto partner = new PartnerDto();
         partner.setState(0);
-        when(partnerClient.getPartnerById(1L)).thenReturn(partner);
+        when(remoteReads.partnerForWrite(1L)).thenReturn(partner);
         assertThrows(IllegalArgumentException.class, () -> service.confirmOrder(10L));
         assertEquals(SalesOrder.OrderStatus.PENDING, order.getStatus());
         verifyNoInteractions(outbox);

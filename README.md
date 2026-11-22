@@ -1,8 +1,18 @@
-# SmartERP — Jalons 1 à 5
+# SmartERP — Jalons 1 à 6
 
 Mini-ERP basé sur **Java 21, Spring Boot 4, Spring Cloud, PostgreSQL, Eureka et API Gateway**. Les jalons précédents sont conservés. Le **jalon 5** ajoute un système de notification **asynchrone** après confirmation d'une commande : RabbitMQ (JSON), un `notification-service`, et un SMTP de test Mailpit.
 
 > **Important :** une commande créée avec `POST /api/orders/new` est `PENDING` : elle **n'envoie pas d'email**. L'email est publié **uniquement après** `POST /api/orders/{id}/confirm` qui passe son état à `CONFIRMED`. La réponse HTTP n'attend jamais le SMTP.
+
+## Jalon 6 — Résilience des commandes et idempotence
+
+Le **jalon 6** protège les deux appels Feign de `sales-service` (partenaire + produit) avec **Circuit Breaker**, **Retry**, **timeouts** et **Bulkhead**, ajoute une **consultation tolérante** (cache Caffeine facultatif implémenté ici), un **RateLimiter**, et consolide la **gestion centralisée des erreurs HTTP**. Une création répétée avec **la même `idempotencyKey` et le même contenu** renvoie **201 avec le même ID** sans nouveau doublon ; une clé utilisée avec une autre commande renvoie **409**. Une validation distante indisponible renvoie **503**, alors que la lecture renvoie les champs locaux avec enrichissements en cache ou `null`.
+
+**Pour tester tout le jalon 6 de A à Z :** [Guide de démonstration](docs/jalon-6/DEMONSTRATION.md) · [Correspondance avec le TP](docs/jalon-6/IMPLEMENTATION.md) · [Collection Postman J6](postman/SmartERP-Jalon6.postman_collection.json).
+
+> Le client produit existant appelle `sales-service` lui-même. Un override optionnel `PRODUCT_FEIGN_URL` permet de démontrer une panne produit indépendante. Le système RabbitMQ/Mailpit du jalon 5 n'est pas modifié.
+
+---
 
 ## 1. Architecture et ports
 
@@ -43,7 +53,6 @@ Mini-ERP basé sur **Java 21, Spring Boot 4, Spring Cloud, PostgreSQL, Eureka et
 À la **racine du projet**, dans CMD :
 
 ```cmd
-copy .env.example .env
 docker compose up -d postgres rabbitmq mailpit
 docker compose ps
 ```
@@ -57,7 +66,7 @@ docker compose ps
 
 Interfaces :
 
-- RabbitMQ : http://localhost:15672 — **smarterp / smarterp_local** (valeurs locales du `.env.example`).
+- RabbitMQ : http://localhost:15672 — **smarterp / smarterp_local** (valeurs de démonstration dans `docker-compose.yml`).
 - Mailpit : http://localhost:8025 — ouvre les emails capturés.
 - Eureka : http://localhost:8761 après lancement Java.
 
