@@ -28,6 +28,7 @@
         <module>sales-service</module>
         <module>accounting-service</module>
         <module>document-ai-service</module>
+        <module>notification-service</module>
     </modules>
 
     <properties>

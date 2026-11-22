@@ -31,6 +31,14 @@ public class SalesOrderController {
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
 
+    /** Confirms the order; returns before asynchronous email delivery. */
+    @PostMapping("/{id}/confirm")
+    public ResponseEntity<OrderConfirmationDto> confirm(@PathVariable Long id) {
+        SalesOrder order = salesOrderService.confirmOrder(id);
+        return ResponseEntity.ok(new OrderConfirmationDto(
+                order.getId(), order.getStatus(), order.getTotalAmount(), "ACCEPTED"));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<SalesOrderDto> getOrder(@PathVariable Long id) {
         return ResponseEntity.ok(salesOrderService.getOrderDetail(id));

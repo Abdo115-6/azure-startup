@@ -1,1 +1,4 @@
-# Configuration specific to sales-service, served by config-server
+# Jalon 5: transactional outbox -> durable RabbitMQ queue.
+smarterp:
+  notification:
+    outbox-poll-ms: ${OUTBOX_POLL_MS:2000}

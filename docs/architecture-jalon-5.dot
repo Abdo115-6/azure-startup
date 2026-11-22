@@ -1,0 +1,45 @@
+digraph Jalon5 {
+    graph [fontname="Arial", bgcolor="#ffffff", rankdir=LR, nodesep=0.35, ranksep=0.70, pad=0.3, splines=polyline, label="SmartERP | Jalon 5 - Notifications asynchrones", labelloc=t, fontsize=21, fontcolor="#12324b"];
+    node [shape=box, style="filled,rounded", fontname="Arial", fontsize=10, color="#adc0d2", fillcolor="#f2f6fa", margin="0.13,0.09"];
+    edge [fontname="Arial", fontsize=9, color="#5c748a", arrowsize=0.7];
+
+    client [label="Postman / Frontend", fillcolor="#ffffff"];
+    gateway [label="API Gateway\nHTTP :8080", fillcolor="#cde4f8"];
+    sales [label="sales-service\n:8084", fillcolor="#d5ebff"];
+    partner [label="partner-service\n:8083", fillcolor="#d5ebff"];
+    extra [label="Autres services :8081 / :8082\n:8085 / :8086", fontsize=9];
+    notify [label="notification-service\n:8087", fillcolor="#d1f2e0", color="#66ad86"];
+    database [label="PostgreSQL :5432\ninvoice_db + partner_db", shape=cylinder, fillcolor="#e6ebf7"];
+    outbox [label="Outbox SQL transactionnelle\nsales_notification_outbox", shape=cylinder, fillcolor="#e6ebf7"];
+    exchange [label="RabbitMQ exchange\nsmarterp.notifications.exchange\nAMQP :5672", fillcolor="#fff0d8", color="#e6b368"];
+    queue [label="Queue durable\nsmarterp.notifications.queue", shape=cylinder, fillcolor="#fff0d8", color="#e6b368"];
+    dlq [label="DLQ durable\nsmarterp.notifications.dlq", shape=cylinder, fillcolor="#fde5e5", color="#da9292"];
+    smtp [label="Mailpit SMTP\n:1025", fillcolor="#d1f2e0", color="#66ad86"];
+    mail_ui [label="Mailpit UI / API\nHTTP :8025", fillcolor="#d1f2e0", color="#66ad86"];
+    discovery [label="Eureka\n:8761", fillcolor="#f1f1f1"];
+    config [label="Config Server\n:8888", fillcolor="#f1f1f1"];
+    rabbit_ui [label="RabbitMQ Management\nHTTP :15672", fillcolor="#fff5eb"];
+    kafka [label="Kafka :9092\nExistant, hors jalon 5", color="#d5d5d5", fillcolor="#fafafa"];
+
+    client -> gateway [label="HTTP :8080"];
+    gateway -> sales [label="/api/orders"];
+    gateway -> partner [label="/api/partners"];
+    gateway -> notify [label="/api/notifications/ping"];
+    gateway -> extra [label="routes existantes"];
+    sales -> partner [label="OpenFeign REST"];
+    sales -> database [label="JDBC"];
+    partner -> database [label="JDBC"];
+    sales -> outbox [label="1 transaction : confirmer"];
+    outbox -> exchange [label="JSON après COMMIT"];
+    exchange -> queue [label="order.confirmed"];
+    queue -> notify [label="consommation + ack"];
+    queue -> dlq [label="3 échecs / rejet", color="#c56565"];
+    notify -> smtp [label="SMTP :1025"];
+    smtp -> mail_ui [label="emails visibles :8025"];
+    exchange -> rabbit_ui [label="surveillance", style=dotted, constraint=false];
+    sales -> discovery [label="register", style=dashed, constraint=false];
+    notify -> discovery [label="register", style=dashed, constraint=false];
+    config -> sales [label="config", style=dashed, constraint=false];
+    config -> notify [label="config", style=dashed, constraint=false];
+    kafka -> extra [style=invis];
+}

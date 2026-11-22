@@ -47,6 +47,33 @@ services:
     depends_on:
       - kafka
 
+  rabbitmq:
+    image: rabbitmq:4.1-management
+    container_name: smarterp-rabbitmq
+    hostname: smarterp-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-smarterp}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-smarterp_local}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  mailpit:
+    image: axllent/mailpit:v1.27
+    container_name: smarterp-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    environment:
+      MP_MAX_MESSAGES: "500"
+
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: smarterp-pgadmin
@@ -60,3 +87,4 @@ services:
 
 volumes:
   pgdata:
+  rabbitmqdata:

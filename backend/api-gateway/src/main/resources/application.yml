@@ -35,6 +35,10 @@ spring:
               uri: lb://sales-service
               predicates:
                 - Path=/api/sales/**,/api/orders/**,/api/invoices/**
+            - id: notification-service
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/notifications/**
             - id: accounting-service
               uri: lb://accounting-service
               predicates:

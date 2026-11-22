@@ -27,6 +27,7 @@ public class CreateSalesOrderDto {
         @NotNull
         private Long productId;
 
+        @NotNull
         @Positive
         private Integer quantity;
     }

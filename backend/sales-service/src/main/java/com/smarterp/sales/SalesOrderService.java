@@ -4,6 +4,11 @@ import com.smarterp.common.exception.ResourceNotFoundException;
 import com.smarterp.sales.feign.PartnerClient;
 import com.smarterp.sales.feign.PartnerDto;
 import com.smarterp.sales.feign.ProductClient;
+import com.smarterp.sales.notifications.OrderConfirmedEvent;
+import com.smarterp.sales.notifications.SalesNotificationOutbox;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +23,7 @@ public class SalesOrderService {
     private final SalesOrderRepository salesOrderRepository;
     private final PartnerClient partnerClient;
     private final ProductClient productClient;
+    private final SalesNotificationOutbox salesNotificationOutbox;
 
     @Transactional
     public SalesOrder createOrder(CreateSalesOrderDto request, String idempotencyKey) {
@@ -63,6 +69,37 @@ public class SalesOrderService {
 
         order.setTotalAmount(total);
         return salesOrderRepository.save(order);
+    }
+
+    /** The order and its outbox event commit or roll back together. No SMTP call here. */
+    @Transactional
+    public SalesOrder confirmOrder(Long id) {
+        SalesOrder order = salesOrderRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Sales order", id));
+        if (order.getStatus() == SalesOrder.OrderStatus.CONFIRMED) {
+            return order; // idempotent: never enqueue a second notification
+        }
+        if (order.getStatus() != SalesOrder.OrderStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La commande ne peut plus être confirmée");
+        }
+
+        // Confirm using the verified remote partner, snapshot the address in the JSON event.
+        PartnerDto partner = partnerClient.getPartnerById(order.getPartnerId());
+        if (!Integer.valueOf(1).equals(partner.getState())) {
+            throw new IllegalArgumentException("Client suspendu");
+        }
+        if (partner.getEmail() == null ||
+                !partner.getEmail().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw new IllegalArgumentException("Adresse email du client invalide");
+        }
+
+        order.setStatus(SalesOrder.OrderStatus.CONFIRMED);
+        salesOrderRepository.save(order);
+        salesNotificationOutbox.enqueue(new OrderConfirmedEvent(
+                UUID.randomUUID().toString(), "ORDER_CONFIRMED", order.getId(),
+                partner.getEmail(), partner.getName(), order.getTotalAmount(), Instant.now()));
+        return order;
     }
 
     @Transactional(readOnly = true)
