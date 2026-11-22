@@ -74,3 +74,14 @@ docker-compose.yml       local infrastructure
 - Never edit an applied Flyway migration — add `V2__...sql`
 - Entities extend `BaseEntity`; errors use `ResourceNotFoundException` / `BusinessException`
 - Configuration values come from environment variables with local defaults (`${DB_HOST:localhost}`)
+
+## TP4 - Communication synchrone OpenFeign
+
+The TP4 scenario is implemented with the existing SmartERP services:
+
+- `partner-service` exposes partner/client data through `GET /api/partners/{id}`.
+- `sales-service` exposes product data through `GET /api/sales/products/{id}`.
+- `sales-service` exposes order creation through `POST /api/orders/new` with the `idempotencyKey` header.
+- Creation verifies the idempotency key, partner status, product stock, and calculates amounts from remote product prices.
+- `GET /api/orders/{id}/detail` enriches the local order with partner and product information.
+- Feign `404`, `503`, `-1`, and other HTTP errors are translated into explicit `404`, `503`, and `502` responses.
