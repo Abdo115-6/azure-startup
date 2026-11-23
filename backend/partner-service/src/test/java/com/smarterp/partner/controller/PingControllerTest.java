@@ -19,4 +19,11 @@ class PingControllerTest {
                 .andExpect(jsonPath("$.service").value("partner-service"))
                 .andExpect(jsonPath("$.status").value("UP"));
     }
+
+    @Test
+    void demoReturnsFakePartners() throws Exception {
+        mockMvc.perform(get("/api/partners/demo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.partners[0].name").value("Atlas SARL"));
+    }
 }

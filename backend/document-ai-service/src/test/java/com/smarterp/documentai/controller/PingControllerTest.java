@@ -19,4 +19,11 @@ class PingControllerTest {
                 .andExpect(jsonPath("$.service").value("document-ai-service"))
                 .andExpect(jsonPath("$.status").value("UP"));
     }
+
+    @Test
+    void demoReturnsFakeDocuments() throws Exception {
+        mockMvc.perform(get("/api/documents/demo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.documents[0].name").value("invoice-001.pdf"));
+    }
 }

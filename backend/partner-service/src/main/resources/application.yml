@@ -1,5 +1,5 @@
 server:
-  port: ${PORT:8083}
+  port: ${PORT:8098}
 
 spring:
   application:
@@ -7,7 +7,7 @@ spring:
   config:
     import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
   datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/partner_db
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/partner_db
     username: ${DB_USERNAME:smarterp}
     password: ${DB_PASSWORD:smarterp}
   jpa:

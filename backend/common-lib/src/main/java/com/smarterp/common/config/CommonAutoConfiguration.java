@@ -23,7 +23,7 @@ public class CommonAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     public JwtService jwtService(
-            @Value("${smarterp.jwt.secret}") String secret,
+            @Value("${smarterp.jwt.secret:change-me-to-a-long-random-secret-of-at-least-32-bytes}") String secret,
             @Value("${smarterp.jwt.access-token-validity:15m}") Duration accessTokenValidity) {
         return new JwtService(secret, accessTokenValidity);
     }

@@ -19,4 +19,11 @@ class PingControllerTest {
                 .andExpect(jsonPath("$.service").value("auth-service"))
                 .andExpect(jsonPath("$.status").value("UP"));
     }
+
+    @Test
+    void demoReturnsFakeUsers() throws Exception {
+        mockMvc.perform(get("/api/auth/demo"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.users[0].email").value("admin@smarterp.local"));
+    }
 }

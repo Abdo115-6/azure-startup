@@ -1,5 +1,10 @@
-package com.smarterp.sales;
+package com.smarterp.sales.controller;
 
+import com.smarterp.sales.CreateSalesOrderDto;
+import com.smarterp.sales.OrderConfirmationDto;
+import com.smarterp.sales.SalesOrder;
+import com.smarterp.sales.SalesOrderDto;
+import com.smarterp.sales.SalesOrderService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -14,12 +19,25 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/orders")
 @RequiredArgsConstructor
 public class SalesOrderController {
 
     private final SalesOrderService salesOrderService;
+
+    @GetMapping("/demo/new")
+    public Map<String, Object> demoCreatePayload() {
+        return Map.of(
+                "headers", Map.of("idempotencyKey", "demo-order-" + System.currentTimeMillis()),
+                "body", Map.of(
+                        "partnerId", 1,
+                        "lines", java.util.List.of(Map.of("productId", 1, "quantity", 1))
+                )
+        );
+    }
 
     @PostMapping("/new")
     public ResponseEntity<SalesOrderDto> createOrder(
@@ -42,6 +60,11 @@ public class SalesOrderController {
     @GetMapping("/{id}")
     public ResponseEntity<SalesOrderDto> getOrder(@PathVariable Long id) {
         return ResponseEntity.ok(salesOrderService.getOrderDetail(id));
+    }
+
+    @GetMapping("/demo/{id}")
+    public SalesOrderDto demoOrderDetail(@PathVariable Long id) {
+        return salesOrderService.getOrderDetail(id);
     }
 
     @GetMapping("/{id}/detail")

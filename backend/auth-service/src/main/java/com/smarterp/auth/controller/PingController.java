@@ -17,4 +17,15 @@ public class PingController {
     public Map<String, String> ping() {
         return Map.of("service", "auth-service", "status", "UP");
     }
+
+    @GetMapping("/demo")
+    public Map<String, Object> demo() {
+        return Map.of(
+                "service", "auth-service",
+                "users", java.util.List.of(
+                        Map.of("email", "admin@smarterp.local", "role", "ADMIN", "active", true),
+                        Map.of("email", "buyer@smarterp.local", "role", "USER", "active", true)
+                )
+        );
+    }
 }
