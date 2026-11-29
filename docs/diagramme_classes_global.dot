@@ -1,142 +1,53 @@
-digraph Classes {
- graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", fontsize=13, labelloc=t, pad=0.36, nodesep=0.68, ranksep=0.75, splines=polyline, compound=true, newrank=true, outputorder=edgesfirst];
- node [shape=plain, fontname="DejaVu Sans", margin=0];
- edge [fontname="DejaVu Sans", fontsize=10, color="#64748B", fontcolor="#475569", penwidth=1.2, arrowsize=0.8, arrowhead=vee];
- subgraph cluster_departement {
-  label="Département · departement-service";
-  fontcolor="#1E40AF"; color="#1E40AF"; penwidth=1.35; style="rounded"; bgcolor="#F8FAFC"; margin=20;
-  node [color="#1E40AF"];
-  D_Controller [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#1E40AF" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>DepartementController</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">controller</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ creer()<BR ALIGN="LEFT"/>+ lister()<BR ALIGN="LEFT"/>+ lire()<BR ALIGN="LEFT"/>+ modifier()</FONT></TD></TR>
-     </TABLE>
-   >];
-  D_Service [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#1E40AF" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>DepartementService</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">service</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ creer()<BR ALIGN="LEFT"/>+ lister()<BR ALIGN="LEFT"/>+ lire()<BR ALIGN="LEFT"/>+ modifier()</FONT></TD></TR>
-     </TABLE>
-   >];
-  D_Repository [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#1E40AF" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>DepartementRepository</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">interface JpaRepository</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ findByCleIdempotence()</FONT></TD></TR>
-     </TABLE>
-   >];
-  D_Entite [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#1E40AF" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>Departement</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">entity</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">- id : Long<BR ALIGN="LEFT"/>- nom : String<BR ALIGN="LEFT"/>- actif : Boolean<BR ALIGN="LEFT"/>- cleIdempotence : String<BR ALIGN="LEFT"/>- empreinte : String</FONT></TD></TR><TR><TD HEIGHT="1" BGCOLOR="#E2E8F0"></TD></TR><TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ modifier()<BR ALIGN="LEFT"/>+ vue()</FONT></TD></TR>
-     </TABLE>
-   >];
-  D_Dto [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#1E40AF" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>DepartementDto</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">DTO · records</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ Demande(nom, actif)<BR ALIGN="LEFT"/>+ Vue(id, nom, actif)</FONT></TD></TR>
-     </TABLE>
-   >];
-  D_Controller -> D_Service [label="délègue"];
-  D_Service -> D_Repository [label="utilise"];
-  D_Repository -> D_Entite [label="persiste"];
-  D_Service -> D_Dto [label="échange", constraint=false];
-  D_Entite -> D_Dto [style=dotted, arrowhead=vee, color="#94A3B8", constraint=false];
+digraph G {
+ rankdir=LR; newrank=true; splines=true; fontname="Helvetica"; nodesep=0.35; ranksep=0.8; bgcolor="white"; dpi=130;
+ node [shape=plaintext fontname="Helvetica" fontsize=11];
+ edge [fontname="Helvetica" fontsize=10 color="#37474F"];
+  Base [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#F5F5F5"><TR><TD BGCOLOR="#616161" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«abstract»</FONT><BR/><FONT COLOR="white"><B>BaseEntity</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- Long id<BR/>- Long version<BR/>- Instant createdAt<BR/>- String createdBy<BR/>- Instant updatedAt<BR/>- String updatedBy</TD></TR></TABLE>>];
+ subgraph cluster_p { label="partner-service (8098)"; labelloc=t; fontsize=16; fontcolor="#2E7D32"; style="rounded,filled"; fillcolor="#F1F8F2"; color="#2E7D32"; penwidth=2;
+  Partner [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E8F5E9"><TR><TD BGCOLOR="#2E7D32" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«entity»</FONT><BR/><FONT COLOR="white"><B>Partner</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- String name<BR/>- String email<BR/>- Integer state</TD></TR></TABLE>>];
+  PDto [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E8F5E9"><TR><TD BGCOLOR="#2E7D32" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«dto»</FONT><BR/><FONT COLOR="white"><B>PartnerDto</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- Long id<BR/>- String name<BR/>- String email<BR/>- Integer state</TD></TR></TABLE>>];
+  PCtrl [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E8F5E9"><TR><TD BGCOLOR="#2E7D32" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«controller»</FONT><BR/><FONT COLOR="white"><B>PartnerController</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ listPartners()<BR/>+ createPartner(dto)<BR/>+ getPartner(id)<BR/>+ updatePartner(id, dto)<BR/>+ deletePartner(id)</TD></TR></TABLE>>];
+  PRepo [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E8F5E9"><TR><TD BGCOLOR="#2E7D32" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«repository»</FONT><BR/><FONT COLOR="white"><B>PartnerRepository</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ existsByEmailIgnoreCase(email)<BR/>+ existsByEmailIgnoreCaseAndIdNot(email, id)</TD></TR></TABLE>>];
  }
- subgraph cluster_employe {
-  label="Employé · employe-service";
-  fontcolor="#0F766E"; color="#0F766E"; penwidth=1.35; style="rounded"; bgcolor="#F8FAFC"; margin=20;
-  node [color="#0F766E"];
-  E_Controller [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#0F766E" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>EmployeController</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">controller</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ creer()<BR ALIGN="LEFT"/>+ lister()<BR ALIGN="LEFT"/>+ lire()<BR ALIGN="LEFT"/>+ modifier()</FONT></TD></TR>
-     </TABLE>
-   >];
-  E_Service [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#0F766E" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>EmployeService</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">service</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ creer()<BR ALIGN="LEFT"/>+ lister()<BR ALIGN="LEFT"/>+ lire()<BR ALIGN="LEFT"/>+ modifier()</FONT></TD></TR>
-     </TABLE>
-   >];
-  E_Repository [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#0F766E" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>EmployeRepository</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">interface JpaRepository</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ findByCleIdempotence()</FONT></TD></TR>
-     </TABLE>
-   >];
-  E_Entite [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#0F766E" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>Employe</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">entity</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">- id : Long<BR ALIGN="LEFT"/>- nom : String<BR ALIGN="LEFT"/>- email : String<BR ALIGN="LEFT"/>- departementId : Long<BR ALIGN="LEFT"/>- actif : Boolean<BR ALIGN="LEFT"/>- cleIdempotence : String<BR ALIGN="LEFT"/>- empreinte : String</FONT></TD></TR><TR><TD HEIGHT="1" BGCOLOR="#E2E8F0"></TD></TR><TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ modifier()<BR ALIGN="LEFT"/>+ vue()</FONT></TD></TR>
-     </TABLE>
-   >];
-  E_Dto [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#0F766E" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>EmployeDto</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">DTO · records</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ Demande(nom, email, ...)<BR ALIGN="LEFT"/>+ Vue(id, nom, email, ...)</FONT></TD></TR>
-     </TABLE>
-   >];
-  E_Controller -> E_Service [label="délègue"];
-  E_Service -> E_Repository [label="utilise"];
-  E_Repository -> E_Entite [label="persiste"];
-  E_Service -> E_Dto [label="échange", constraint=false];
-  E_Entite -> E_Dto [style=dotted, arrowhead=vee, color="#94A3B8", constraint=false];
+ subgraph cluster_s { label="sales-service (8099)"; labelloc=t; fontsize=16; fontcolor="#1565C0"; style="rounded,filled"; fillcolor="#F0F6FD"; color="#1565C0"; penwidth=2;
+  Product [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«entity»</FONT><BR/><FONT COLOR="white"><B>Product</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- String name<BR/>- String sku<BR/>- String description<BR/>- BigDecimal price<BR/>- Integer stockQuantity</TD></TR></TABLE>>];
+  Order [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«entity»</FONT><BR/><FONT COLOR="white"><B>SalesOrder</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- Long partnerId<BR/>- String idempotencyKey<BR/>- Instant orderDate<BR/>- OrderStatus status<BR/>- BigDecimal totalAmount</TD></TR></TABLE>>];
+  Line [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«entity»</FONT><BR/><FONT COLOR="white"><B>SalesOrderLine</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- Long productId<BR/>- Integer quantity<BR/>- BigDecimal unitPrice<BR/>- BigDecimal subtotal</TD></TR></TABLE>>];
+  Status [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«enumeration»</FONT><BR/><FONT COLOR="white"><B>OrderStatus</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">PENDING<BR/>CONFIRMED<BR/>CANCELLED</TD></TR></TABLE>>];
+  ODto [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«dto»</FONT><BR/><FONT COLOR="white"><B>SalesOrderDto</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- Long id<BR/>- Long partnerId<BR/>- OrderStatus status<BR/>- BigDecimal totalAmount</TD></TR></TABLE>>];
+  ProdDto [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«dto»</FONT><BR/><FONT COLOR="white"><B>ProductDto</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">- Long id<BR/>- String name<BR/>- String sku<BR/>- BigDecimal price<BR/>- Integer stockQuantity</TD></TR></TABLE>>];
+  ProdCtrl [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«controller»</FONT><BR/><FONT COLOR="white"><B>ProductController</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ listProducts()<BR/>+ createProduct(dto)<BR/>+ getProduct(id)<BR/>+ updateProduct(id, dto)<BR/>+ deleteProduct(id)</TD></TR></TABLE>>];
+  OCtrl [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«controller»</FONT><BR/><FONT COLOR="white"><B>SalesOrderController</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ createOrder(dto, idempotencyKey)<BR/>+ confirm(id)<BR/>+ getOrder(id)</TD></TR></TABLE>>];
+  OSvc [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«service»</FONT><BR/><FONT COLOR="white"><B>SalesOrderService</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ createOrder(dto, key)<BR/>+ confirmOrder(id)<BR/>+ getOrderDetail(id)</TD></TR></TABLE>>];
+  ProdRepo [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«repository»</FONT><BR/><FONT COLOR="white"><B>ProductRepository</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ existsBySkuIgnoreCase(sku)</TD></TR></TABLE>>];
+  ORepo [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«repository»</FONT><BR/><FONT COLOR="white"><B>SalesOrderRepository</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ findByIdempotencyKey(key)<BR/>+ findWithLinesById(id)</TD></TR></TABLE>>];
+  PClient [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«feign client»</FONT><BR/><FONT COLOR="white"><B>PartnerClient</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ getPartnerById(id)</TD></TR></TABLE>>];
+  Outbox [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#E3F2FD"><TR><TD BGCOLOR="#1565C0" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«outbox»</FONT><BR/><FONT COLOR="white"><B>SalesNotificationOutbox</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ enqueue(OrderConfirmedEvent)</TD></TR></TABLE>>];
  }
- subgraph cluster_mission {
-  label="Mission · mission-service";
-  fontcolor="#7C3AED"; color="#7C3AED"; penwidth=1.35; style="rounded"; bgcolor="#F8FAFC"; margin=20;
-  node [color="#7C3AED"];
-  M_Controller [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#7C3AED" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>MissionController</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">controller</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ creer()<BR ALIGN="LEFT"/>+ lister()<BR ALIGN="LEFT"/>+ lire()<BR ALIGN="LEFT"/>+ detail()</FONT></TD></TR>
-     </TABLE>
-   >];
-  M_Service [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#7C3AED" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>MissionService</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">service</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ creer()<BR ALIGN="LEFT"/>+ lister()<BR ALIGN="LEFT"/>+ lire()<BR ALIGN="LEFT"/>+ detail()</FONT></TD></TR>
-     </TABLE>
-   >];
-  M_Repository [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#7C3AED" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>MissionRepository</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">interface JpaRepository</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ findByCleIdempotence()</FONT></TD></TR>
-     </TABLE>
-   >];
-  M_Entite [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#7C3AED" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>Mission</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">entity</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">- id : Long<BR ALIGN="LEFT"/>- employeId : Long<BR ALIGN="LEFT"/>- departementId : Long<BR ALIGN="LEFT"/>- objet : String<BR ALIGN="LEFT"/>- dureeJours : int<BR ALIGN="LEFT"/>- creeLe : Instant<BR ALIGN="LEFT"/>- cleIdempotence : String<BR ALIGN="LEFT"/>- empreinte : String</FONT></TD></TR><TR><TD HEIGHT="1" BGCOLOR="#E2E8F0"></TD></TR><TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ vue()</FONT></TD></TR>
-     </TABLE>
-   >];
-  M_Dto [label=<
-     <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7" BGCOLOR="#FFFFFF" COLOR="#CBD5E1">
-       <TR><TD BGCOLOR="#7C3AED" ALIGN="CENTER"><FONT COLOR="white" POINT-SIZE="14"><B>MissionDto</B></FONT><BR/><FONT COLOR="#E2E8F0" POINT-SIZE="10">DTO · records</FONT></TD></TR>
-       <TR><TD ALIGN="LEFT"><FONT COLOR="#334155" FACE="DejaVu Sans Mono" POINT-SIZE="10">+ Demande(...)<BR ALIGN="LEFT"/>+ Vue(...)<BR ALIGN="LEFT"/>+ Detail(...)<BR ALIGN="LEFT"/>+ Employe(...) / Departement(...)</FONT></TD></TR>
-     </TABLE>
-   >];
-  M_Controller -> M_Service [label="délègue"];
-  M_Service -> M_Repository [label="utilise"];
-  M_Repository -> M_Entite [label="persiste"];
-  M_Service -> M_Dto [label="échange", constraint=false];
-  M_Entite -> M_Dto [style=dotted, arrowhead=vee, color="#94A3B8", constraint=false];
+ subgraph cluster_n { label="notification-service (8087)"; labelloc=t; fontsize=16; fontcolor="#EF6C00"; style="rounded,filled"; fillcolor="#FFF8F0"; color="#EF6C00"; penwidth=2;
+  Cons [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#FFF3E0"><TR><TD BGCOLOR="#EF6C00" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«consumer»</FONT><BR/><FONT COLOR="white"><B>NotificationConsumer</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ onMessage(message)</TD></TR></TABLE>>];
+  Mail [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#FFF3E0"><TR><TD BGCOLOR="#EF6C00" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«service»</FONT><BR/><FONT COLOR="white"><B>NotificationEmailService</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ sendOrderConfirmed(event)</TD></TR></TABLE>>];
+  Evt [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#444444" BGCOLOR="#FFF3E0"><TR><TD BGCOLOR="#EF6C00" ALIGN="CENTER"><FONT POINT-SIZE="10" COLOR="white">«record»</FONT><BR/><FONT COLOR="white"><B>OrderConfirmedEvent</B></FONT></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">eventId<BR/>eventType<BR/>orderId<BR/>customerEmail<BR/>customerName<BR/>totalAmount<BR/>occurredAt</TD></TR></TABLE>>];
  }
- {rank=same; D_Controller; E_Controller; M_Controller;}
- {rank=same; D_Service; E_Service; M_Service;}
- {rank=same; D_Repository; E_Repository; M_Repository;}
- {rank=same; D_Entite; E_Entite; M_Entite;}
- {rank=same; D_Dto; E_Dto; M_Dto;}
- D_Controller -> E_Controller -> M_Controller [style=invis, weight=35];
- D_Service -> E_Service -> M_Service [style=invis, weight=35];
- D_Repository -> E_Repository -> M_Repository [style=invis, weight=35];
- D_Entite -> E_Entite -> M_Entite [style=invis, weight=35];
- D_Dto -> E_Dto -> M_Dto [style=invis, weight=35];
- // Interactions logiques interservices : dépendances en POINTILLÉS.
- M_Service -> E_Service [style=dashed, arrowhead=vee, color="#B45309", penwidth=2.0, constraint=false, label="vérifie employé"];
- M_Service -> D_Service [style=dashed, arrowhead=vee, color="#B45309", penwidth=2.0, constraint=false, label="vérifie département"];
- // Références par identifiant, sans objets partagés entre bases.
- E_Entite -> D_Entite [style=dashed, arrowhead=vee, color="#B45309", penwidth=1.5, constraint=false, label="departementId"];
- M_Entite -> E_Entite [style=dashed, arrowhead=vee, color="#B45309", penwidth=1.5, constraint=false, label="employeId"];
- M_Entite -> D_Entite [style=dashed, arrowhead=vee, color="#B45309", penwidth=1.5, constraint=false, label="departementId"];
+ Partner -> Base [arrowhead=empty color="#616161"];
+ Product -> Base [arrowhead=empty color="#616161"];
+ Order -> Base [arrowhead=empty color="#616161"];
+ Line -> Base [arrowhead=empty color="#616161"];
+ PCtrl -> PRepo [arrowhead=vee];
+ OCtrl -> OSvc [arrowhead=vee];
+ ProdCtrl -> ProdRepo [arrowhead=vee];
+ OSvc -> ORepo [arrowhead=vee];
+ OSvc -> PClient [arrowhead=vee];
+ OSvc -> Outbox [arrowhead=vee];
+ Cons -> Mail [arrowhead=vee];
+ PCtrl -> PDto [style=dashed arrowhead=vee color="#90A4AE"];
+ ProdCtrl -> ProdDto [style=dashed arrowhead=vee color="#90A4AE"];
+ OCtrl -> ODto [style=dashed arrowhead=vee color="#90A4AE"];
+ Cons -> Evt [style=dashed arrowhead=vee color="#90A4AE"];
+ Mail -> Evt [style=dashed arrowhead=vee color="#90A4AE"];
+ Order -> Line [arrowtail=diamond dir=both arrowhead=none label="lines  1..*" color="#1565C0" penwidth=1.5];
+ Line -> Product [style=dashed arrowhead=vee color="#1565C0" label="productId"];
+ Order -> Status [arrowhead=vee color="#1565C0"];
+ PClient -> PCtrl [style=dashed penwidth=2.5 color="#C62828" fontcolor="#C62828" arrowhead=vee label="  dépend de (partnerId)"];
+ Outbox -> Cons [style=dashed penwidth=2.5 color="#C62828" fontcolor="#C62828" arrowhead=vee label="  dépend de\n  (commande confirmée)"];
 }

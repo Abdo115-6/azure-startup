@@ -1,47 +1,62 @@
-# Gestion d’entreprise — Jalon init
+# SmartERP
 
 ## Description du projet
 
-Application de gestion d'entreprise organisée en **trois microservices métier** : gestion des départements, gestion des employés et gestion des missions. Chaque service possède ses données et expose les opérations nécessaires à son domaine. Une **API Gateway** centralise l'accès aux services, tandis qu'un **serveur Eureka** permet leur découverte.
+**SmartERP** est une application de gestion d'entreprise (ERP) construite en **architecture microservices** avec Spring Boot et Spring Cloud. Elle permet de gérer les **partenaires** (clients/fournisseurs), le **catalogue de produits** et les **commandes de vente**, et d'**informer automatiquement le client par e-mail** lorsqu'une commande est confirmée.
+
+Le périmètre du jalon init comprend **trois services métier** :
+
+| Service métier | Responsabilité |
+|---|---|
+| `partner-service` | Gestion des partenaires (nom, e-mail, état actif/suspendu). |
+| `sales-service` | Gestion des produits et des commandes de vente (lignes de commande, statut, total). |
+| `notification-service` | Envoi des e-mails de confirmation de commande. |
+
+Ces services sont complétés par un **serveur Eureka** (`discovery-server`) pour la découverte de services et une **API Gateway** (`api-gateway`), point d'entrée unique pour le front-end. Chaque service métier possède sa propre base de données ; aucune clé étrangère ne traverse les services (les références entre services se font par identifiant, ex. `partnerId`).
+
+---
 
 ## Diagramme de classes UML global
 
-![Diagramme de classes UML global des trois services métier](docs/diagramme_classes_global.svg)
+![Diagramme de classes UML global](docs/diagramme_classes_global.svg)
 
-Le diagramme présente les classes principales de chaque service métier : **entité, DTO, contrôleur, service et repository**. Les relations à l'intérieur d'un service représentent l'utilisation des couches. Les **flèches de dépendance en pointillés** indiquent les interactions logiques entre les services, sans imposer un protocole de communication.
+Chaque service est représenté avec ses classes (entité, DTO, contrôleur, service, repository) et leurs relations internes. Les **flèches rouges en pointillés** matérialisent les **dépendances entre services**, sans préjuger du protocole de communication.
 
-- **Employé → Département** : l'attribut `departementId` référence l'identifiant d'un département.
-- **Mission → Employé / Département** : les attributs `employeId` et `departementId` identifient les ressources concernées.
-- **MissionService → EmployeService / DepartementService** : dépendances métier nécessaires pour contrôler l'existence, l'état et l'affectation des ressources. La validation effective apparaît à partir du **jalon 4**.
+Code couleur : 🟩 `partner-service` · 🟦 `sales-service` · 🟧 `notification-service` · ⬜ `common-lib` (`BaseEntity`).
 
-Ces relations interservices sont **logiques** : les entités ne sont ni partagées entre bases de données ni reliées par des clés étrangères interservices. Les diagrammes sont basés sur les classes du code des jalons et présentent leur structure commune, y compris les attributs ajoutés au fil des versions.
+- **`sales-service` → `partner-service`** : une commande référence un partenaire (`partnerId`). À la création et à la confirmation, `SalesOrderService` consulte le partenaire (via `PartnerClient`) pour vérifier qu'il est actif et récupérer son e-mail.
+- **`sales-service` → `notification-service`** : à la confirmation d'une commande, `sales-service` émet un événement `OrderConfirmedEvent` que `notification-service` consomme pour envoyer l'e-mail au client.
+- **`SalesOrderLine` → `Product`** : la ligne référence un produit par `productId` ; produits et commandes appartiennent au même service `sales-service`.
+- Toutes les entités héritent de `BaseEntity` (identifiant, version pour le verrouillage optimiste, champs d'audit), fournie par la bibliothèque partagée `common-lib`.
 
-## Architecture — cinq applications
+---
+
+## Architecture — les cinq applications
 
 ![Architecture des cinq applications et de leurs ports](docs/architecture_5_applications.svg)
 
-| Application | Rôle | Port HTTP |
-|---|---|---:|
-| `api-gateway` | Point d'entrée et routage | **8080** |
-| `departement-service` | Gestion des départements | **8081** |
-| `employe-service` | Gestion des employés | **8082** |
-| `mission-service` | Gestion des missions | **8083** |
-| `discovery-server` (Eureka) | Registre et découverte | **8761** |
+| # | Application | Rôle | Port |
+|:-:|---|---|:-:|
+| 1 | `api-gateway` | Point d'entrée unique, routage vers les services | **8080** |
+| 2 | `discovery-server` | Serveur Eureka : registre et découverte des services | **8761** |
+| 3 | `partner-service` | Service métier : partenaires | **8098** |
+| 4 | `sales-service` | Service métier : produits et commandes de vente | **8099** |
+| 5 | `notification-service` | Service métier : notifications e-mail | **8087** |
 
-Cette architecture correspond au périmètre **des cinq applications demandé pour le jalon init**. Elle devient exécutable à partir du **jalon 2** : le jalon 1 fournit d'abord les trois services métier indépendants. Les jalons suivants introduisent d'autres composants, notamment Config Server et Notification Service, qui ne figurent pas dans ce schéma initial volontairement limité à cinq applications.
+> Les autres modules du dépôt (`auth-service`, `company-service`, `accounting-service`, `document-ai-service`, `config-server`) ne sont pas inclus dans ce schéma : ils sont hors du périmètre des cinq applications du jalon init.
+
+---
 
 ## Diagrammes modifiables
 
-| Diagramme | Source modifiable | Vectoriel | Image |
+| Diagramme | Source (Graphviz) | Vectoriel | Image |
 |---|---|---|---|
-| Classes UML global | [Graphviz DOT](docs/diagramme_classes_global.dot) | [SVG](docs/diagramme_classes_global.svg) | [PNG](docs/diagramme_classes_global.png) |
-| Architecture des cinq applications | [Graphviz DOT](docs/architecture_5_applications.dot) | [SVG](docs/architecture_5_applications.svg) | [PNG](docs/architecture_5_applications.png) |
+| Classes UML global | [DOT](docs/diagramme_classes_global.dot) | [SVG](docs/diagramme_classes_global.svg) | [PNG](docs/diagramme_classes_global.png) |
+| Architecture des cinq applications | [DOT](docs/architecture_5_applications.dot) | [SVG](docs/architecture_5_applications.svg) | [PNG](docs/architecture_5_applications.png) |
 
-Pour régénérer les illustrations, avec Graphviz installé :
+Pour les régénérer (Graphviz installé) :
 
 ```bash
 dot -Tsvg docs/diagramme_classes_global.dot -o docs/diagramme_classes_global.svg
 dot -Tsvg docs/architecture_5_applications.dot -o docs/architecture_5_applications.svg
 ```
-
-**Jalon init : documentation de conception.** Aucune application Java supplémentaire à lancer dans ce dossier ; voir les README des jalons 1 à 6 pour la compilation, le démarrage et les tests.

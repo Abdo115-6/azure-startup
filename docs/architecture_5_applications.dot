@@ -1,49 +1,21 @@
-digraph Architecture {
- graph [rankdir=TB, bgcolor="white", pad=0.5, nodesep=0.8, ranksep=1.16, splines=polyline, outputorder=edgesfirst, fontname="DejaVu Sans"];
- node [shape=plain, fontname="DejaVu Sans"];
- edge [fontname="DejaVu Sans", fontsize=11, color="#64748B", penwidth=1.8, arrowsize=0.9, arrowhead=vee];
-
- gateway [label=<
-  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="12" COLOR="#1D4ED8" BGCOLOR="#EFF6FF">
-  <TR><TD BGCOLOR="#1D4ED8"><FONT COLOR="white" POINT-SIZE="18"><B>api-gateway</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#1E3A8A" POINT-SIZE="22"><B>8080</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#334155" POINT-SIZE="11">Point d'entrée des routes métier</FONT></TD></TR>
-  </TABLE>>];
-
- dept [label=<
-  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="12" COLOR="#1E40AF" BGCOLOR="#EFF6FF">
-  <TR><TD BGCOLOR="#1E40AF"><FONT COLOR="white" POINT-SIZE="16"><B>departement-service</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#1E40AF" POINT-SIZE="22"><B>8081</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#334155" POINT-SIZE="11">Gestion des départements</FONT></TD></TR>
-  </TABLE>>];
- empl [label=<
-  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="12" COLOR="#0F766E" BGCOLOR="#F0FDFA">
-  <TR><TD BGCOLOR="#0F766E"><FONT COLOR="white" POINT-SIZE="16"><B>employe-service</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#0F766E" POINT-SIZE="22"><B>8082</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#334155" POINT-SIZE="11">Gestion des employés</FONT></TD></TR>
-  </TABLE>>];
- mission [label=<
-  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="12" COLOR="#7C3AED" BGCOLOR="#FAF5FF">
-  <TR><TD BGCOLOR="#7C3AED"><FONT COLOR="white" POINT-SIZE="16"><B>mission-service</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#7C3AED" POINT-SIZE="22"><B>8083</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#334155" POINT-SIZE="11">Gestion des missions</FONT></TD></TR>
-  </TABLE>>];
- eureka [label=<
-  <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="12" COLOR="#334155" BGCOLOR="#F8FAFC">
-  <TR><TD BGCOLOR="#334155"><FONT COLOR="white" POINT-SIZE="17"><B>discovery-server · Eureka</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#0F172A" POINT-SIZE="22"><B>8761</B></FONT></TD></TR>
-  <TR><TD><FONT COLOR="#334155" POINT-SIZE="11">Registre des applications</FONT></TD></TR>
-  </TABLE>>];
-
- {rank=min; gateway;}
- {rank=same; dept; empl; mission;}
- {rank=max; eureka;}
- dept -> empl -> mission [style=invis, weight=24];
- gateway -> dept [label="route"];
- gateway -> empl [label="route"];
- gateway -> mission [label="route"];
- dept -> eureka [style=dashed, color="#94A3B8", fontcolor="#64748B", label="s'enregistre"];
- empl -> eureka [style=dashed, color="#94A3B8", fontcolor="#64748B", label="s'enregistre"];
- mission -> eureka [style=dashed, color="#94A3B8", fontcolor="#64748B", label="s'enregistre"];
- gateway -> eureka [style=dashed, color="#94A3B8", fontcolor="#64748B", label="découvre", constraint=false];
+digraph A { compound=true; rankdir=TB; bgcolor="white"; dpi=130; nodesep=0.7; ranksep=0.9; fontname="Helvetica";
+ node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=13 penwidth=2 margin="0.3,0.2"];
+ edge [fontname="Helvetica" fontsize=11 color="#37474F"];
+ FE [label="Front-end React\n:5173" fillcolor="#ECEFF1" color="#607D8B"];
+ GW [label=<<B>api-gateway</B><BR/>API Gateway<BR/><B>port 8080</B>> fillcolor="#C5CAE9" color="#3949AB" fontsize=14];
+ EU [label=<<B>discovery-server</B><BR/>Serveur Eureka<BR/><B>port 8761</B>> fillcolor="#FFE082" color="#F9A825" fontsize=14];
+ subgraph cluster_m { label="Services métier"; fontsize=15; style="rounded,dashed"; color="#90A4AE"; fontcolor="#455A64";
+  P [label=<<B>partner-service</B><BR/>Partenaires<BR/><B>port 8098</B>> fillcolor="#C8E6C9" color="#2E7D32"];
+  S [label=<<B>sales-service</B><BR/>Produits &amp; commandes<BR/><B>port 8099</B>> fillcolor="#BBDEFB" color="#1565C0"];
+  N [label=<<B>notification-service</B><BR/>E-mails de confirmation<BR/><B>port 8087</B>> fillcolor="#FFCCBC" color="#EF6C00"];
+ }
+ FE -> GW [penwidth=2];
+ GW -> P [label=" /api/partners/**" penwidth=2];
+ GW -> S [label=" /api/sales/**\l /api/orders/**\l" penwidth=2];
+ GW -> N [label=" /api/notifications/**" penwidth=2];
+ S -> P [style=dashed color="#C62828" fontcolor="#C62828" penwidth=2.5 label=" dépend de"];
+ S -> N [style=dashed color="#C62828" fontcolor="#C62828" penwidth=2.5 label=" dépend de"];
+ {rank=same; EU; GW}
+ GW -> EU [style=dotted color="#F9A825" penwidth=2 label=" découverte" constraint=false];
+ S -> EU [ltail=cluster_m style=dotted color="#F9A825" penwidth=2 label=" enregistrement\l des 3 services\l" constraint=false];
 }
