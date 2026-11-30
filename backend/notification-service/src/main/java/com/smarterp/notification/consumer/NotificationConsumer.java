@@ -1,5 +1,8 @@
-package com.smarterp.notification;
+package com.smarterp.notification.consumer;
 
+import com.smarterp.notification.config.NotificationRabbitTopology;
+import com.smarterp.notification.dto.OrderConfirmedEvent;
+import com.smarterp.notification.service.NotificationEmailService;
 import tools.jackson.databind.json.JsonMapper;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;

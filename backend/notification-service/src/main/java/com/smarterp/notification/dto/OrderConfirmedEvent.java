@@ -1,4 +1,4 @@
-package com.smarterp.notification;
+package com.smarterp.notification.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;

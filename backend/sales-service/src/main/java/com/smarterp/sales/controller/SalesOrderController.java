@@ -1,10 +1,10 @@
 package com.smarterp.sales.controller;
 
-import com.smarterp.sales.CreateSalesOrderDto;
-import com.smarterp.sales.OrderConfirmationDto;
-import com.smarterp.sales.SalesOrder;
-import com.smarterp.sales.SalesOrderDto;
-import com.smarterp.sales.SalesOrderService;
+import com.smarterp.sales.dto.CreateSalesOrderDto;
+import com.smarterp.sales.dto.OrderConfirmationDto;
+import com.smarterp.sales.model.SalesOrder;
+import com.smarterp.sales.dto.SalesOrderDto;
+import com.smarterp.sales.service.SalesOrderService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -28,12 +28,17 @@ public class SalesOrderController {
 
     private final SalesOrderService salesOrderService;
 
+    @GetMapping("/new")
+    public Map<String, Object> createOrderExample() {
+        return demoCreatePayload();
+    }
+
     @GetMapping("/demo/new")
     public Map<String, Object> demoCreatePayload() {
         return Map.of(
                 "headers", Map.of("idempotencyKey", "demo-order-" + System.currentTimeMillis()),
                 "body", Map.of(
-                        "partnerId", 1,
+                        "partnerId", 16110,
                         "lines", java.util.List.of(Map.of("productId", 1, "quantity", 1))
                 )
         );

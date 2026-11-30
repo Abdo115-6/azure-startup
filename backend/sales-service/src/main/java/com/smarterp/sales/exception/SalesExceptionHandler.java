@@ -1,4 +1,4 @@
-package com.smarterp.sales;
+package com.smarterp.sales.exception;
 
 import feign.FeignException;
 import io.github.resilience4j.bulkhead.BulkheadFullException;
@@ -7,10 +7,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** Centralized Jalon 6 API errors (RFC 9457) for the sales domain. */
 @RestControllerAdvice
 public class SalesExceptionHandler {
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        return ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Invalid value for '" + ex.getName() + "': '" + ex.getValue()
+                        + "' is not a valid identifier");
+    }
 
     @ExceptionHandler(IllegalArgumentException.class)
     public ProblemDetail handleIllegalArgument(IllegalArgumentException ex) {

@@ -1,4 +1,4 @@
-package com.smarterp.partner;
+package com.smarterp.partner.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;

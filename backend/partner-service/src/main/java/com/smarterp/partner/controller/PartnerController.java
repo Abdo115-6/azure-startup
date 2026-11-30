@@ -1,9 +1,9 @@
 package com.smarterp.partner.controller;
 
 import com.smarterp.common.exception.ResourceNotFoundException;
-import com.smarterp.partner.Partner;
-import com.smarterp.partner.PartnerDto;
-import com.smarterp.partner.PartnerRepository;
+import com.smarterp.partner.model.Partner;
+import com.smarterp.partner.dto.PartnerDto;
+import com.smarterp.partner.repository.PartnerRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

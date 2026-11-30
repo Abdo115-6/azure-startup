@@ -1,10 +1,10 @@
 package com.smarterp.sales.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.smarterp.sales.Product;
+import com.smarterp.sales.model.Product;
 import com.smarterp.sales.controller.ProductController;
-import com.smarterp.sales.ProductDto;
-import com.smarterp.sales.ProductRepository;
+import com.smarterp.sales.dto.ProductDto;
+import com.smarterp.sales.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;

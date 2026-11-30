@@ -1,5 +1,6 @@
-package com.smarterp.notification;
+package com.smarterp.notification.service;
 
+import com.smarterp.notification.dto.OrderConfirmedEvent;
 import jakarta.mail.internet.AddressException;
 import jakarta.mail.internet.InternetAddress;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +22,7 @@ public class NotificationEmailService {
                 || !"ORDER_CONFIRMED".equals(event.eventType()) || event.orderId() == null
                 || event.orderId() <= 0 || event.totalAmount() == null
                 || event.customerEmail() == null || event.customerEmail().isBlank()) {
-            throw new IllegalArgumentException("Événement de confirmation invalide");
+            throw new IllegalArgumentException("Ã‰vÃ©nement de confirmation invalide");
         }
         InternetAddress recipient = new InternetAddress(event.customerEmail(), true);
         recipient.validate();
@@ -29,11 +30,11 @@ public class NotificationEmailService {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);
         message.setTo(recipient.getAddress());
-        message.setSubject("SmartERP - Confirmation de commande n°" + event.orderId());
+        message.setSubject("SmartERP - Confirmation de commande nÂ°" + event.orderId());
         message.setText("Bonjour " + customerName + ",\n\n"
-                + "Votre commande n°" + event.orderId() + " a été confirmée.\n"
+                + "Votre commande nÂ°" + event.orderId() + " a Ã©tÃ© confirmÃ©e.\n"
                 + "Montant total : " + event.totalAmount().toPlainString() + "\n\n"
-                + "Cordialement,\nÉquipe SmartERP");
+                + "Cordialement,\nÃ‰quipe SmartERP");
         mailSender.send(message);
     }
 }

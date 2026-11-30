@@ -1,4 +1,6 @@
-package com.smarterp.sales;
+package com.smarterp.sales.dto;
+
+import com.smarterp.sales.model.SalesOrder;
 
 import java.math.BigDecimal;
 

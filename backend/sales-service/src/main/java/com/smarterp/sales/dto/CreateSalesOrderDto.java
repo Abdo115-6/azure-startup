@@ -1,4 +1,4 @@
-package com.smarterp.sales;
+package com.smarterp.sales.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;

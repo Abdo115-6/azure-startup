@@ -1,4 +1,4 @@
-package com.smarterp.sales;
+package com.smarterp.sales.lock;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;

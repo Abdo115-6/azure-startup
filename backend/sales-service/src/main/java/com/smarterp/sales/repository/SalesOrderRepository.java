@@ -1,4 +1,6 @@
-package com.smarterp.sales;
+package com.smarterp.sales.repository;
+
+import com.smarterp.sales.model.SalesOrder;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

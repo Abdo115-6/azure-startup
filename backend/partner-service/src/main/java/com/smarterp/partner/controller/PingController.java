@@ -24,7 +24,8 @@ public class PingController {
                 "service", "partner-service",
                 "partners", java.util.List.of(
                         Map.of("name", "Atlas SARL", "email", "contact@atlas.example", "state", 1),
-                        Map.of("name", "Nova Industries", "email", "contact@nova.example", "state", 1)
+                        Map.of("name", "Nova Industries", "email", "contact@nova.example", "state", 1),
+                        Map.of("id", 16110, "name", "Demo Partner", "email", "demo.partner@smarterp.local", "state", 1)
                 )
         );
     }

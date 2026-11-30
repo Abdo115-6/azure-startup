@@ -1,6 +1,15 @@
-package com.smarterp.sales;
+package com.smarterp.sales.service;
 
 import com.smarterp.common.exception.ResourceNotFoundException;
+import com.smarterp.sales.dto.CreateSalesOrderDto;
+import com.smarterp.sales.dto.ProductDto;
+import com.smarterp.sales.dto.SalesOrderDto;
+import com.smarterp.sales.dto.SalesOrderLineDto;
+import com.smarterp.sales.exception.IdempotencyConflictException;
+import com.smarterp.sales.lock.IdempotencyKeyLocker;
+import com.smarterp.sales.model.SalesOrder;
+import com.smarterp.sales.model.SalesOrderLine;
+import com.smarterp.sales.repository.SalesOrderRepository;
 import com.smarterp.sales.feign.PartnerDto;
 import com.smarterp.sales.feign.ResilientRemoteReads;
 import com.smarterp.sales.notifications.OrderConfirmedEvent;
@@ -38,7 +47,7 @@ public class SalesOrderService {
     @Transactional
     public SalesOrder createOrder(CreateSalesOrderDto request, String idempotencyKey) {
         if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 255) {
-            throw new IllegalArgumentException("Clé d'idempotence invalide");
+            throw new IllegalArgumentException("ClÃ© d'idempotence invalide");
         }
         String key = idempotencyKey.trim();
         idempotencyKeyLocker.lock(key);
@@ -48,7 +57,7 @@ public class SalesOrderService {
             SalesOrder existing = previous.get();
             if (!sameRequest(existing, request)) {
                 throw new IdempotencyConflictException(
-                        "Cette clé d'idempotence a déjà été utilisée avec une demande différente");
+                        "Cette clÃ© d'idempotence a dÃ©jÃ  Ã©tÃ© utilisÃ©e avec une demande diffÃ©rente");
             }
             return existing;
         }
@@ -116,7 +125,7 @@ public class SalesOrderService {
         }
         if (order.getStatus() != SalesOrder.OrderStatus.PENDING) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "La commande ne peut plus être confirmée");
+                    "La commande ne peut plus Ãªtre confirmÃ©e");
         }
 
         PartnerDto partner = remoteReads.partnerForWrite(order.getPartnerId());

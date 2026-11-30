@@ -1,4 +1,4 @@
-package com.smarterp.partner;
+package com.smarterp.partner.model;
 
 import com.smarterp.common.entity.BaseEntity;
 import jakarta.persistence.Column;

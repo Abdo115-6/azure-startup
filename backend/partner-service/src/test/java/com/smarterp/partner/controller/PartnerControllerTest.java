@@ -1,10 +1,10 @@
 package com.smarterp.partner.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.smarterp.partner.Partner;
+import com.smarterp.partner.model.Partner;
 import com.smarterp.partner.controller.PartnerController;
-import com.smarterp.partner.PartnerDto;
-import com.smarterp.partner.PartnerRepository;
+import com.smarterp.partner.dto.PartnerDto;
+import com.smarterp.partner.repository.PartnerRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;

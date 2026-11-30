@@ -1,7 +1,7 @@
 package com.smarterp.sales.feign;
 
-import com.smarterp.sales.ExternalServiceUnavailableException;
-import com.smarterp.sales.ProductDto;
+import com.smarterp.sales.exception.ExternalServiceUnavailableException;
+import com.smarterp.sales.dto.ProductDto;
 import feign.FeignException;
 import feign.RetryableException;
 import io.github.resilience4j.bulkhead.BulkheadFullException;

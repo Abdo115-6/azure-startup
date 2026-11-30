@@ -1,4 +1,4 @@
-package com.smarterp.sales;
+package com.smarterp.sales.dto;
 
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;

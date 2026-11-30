@@ -1,9 +1,9 @@
 package com.smarterp.sales.controller;
 
 import com.smarterp.common.exception.ResourceNotFoundException;
-import com.smarterp.sales.Product;
-import com.smarterp.sales.ProductDto;
-import com.smarterp.sales.ProductRepository;
+import com.smarterp.sales.model.Product;
+import com.smarterp.sales.dto.ProductDto;
+import com.smarterp.sales.repository.ProductRepository;
 import com.smarterp.common.exception.BusinessException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,4 +1,4 @@
-package com.smarterp.sales;
+package com.smarterp.sales.dto;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -1,4 +1,4 @@
-package com.smarterp.sales;
+package com.smarterp.sales.model;
 
 import com.smarterp.common.entity.BaseEntity;
 import jakarta.persistence.CascadeType;
