@@ -8,11 +8,15 @@ public class CompanyMapper {
 
     public Company toEntity(CreateCompanyRequest request, String taxIdentifier) {
         Company company = new Company();
+        update(company, request, taxIdentifier);
+        company.setActive(true);
+        return company;
+    }
+
+    public void update(Company company, CreateCompanyRequest request, String taxIdentifier) {
         company.setName(request.name().trim());
         company.setTaxIdentifier(taxIdentifier);
         company.setIndustry(request.industry() == null ? null : request.industry().trim());
-        company.setActive(true);
-        return company;
     }
 
     public CompanyResponse toResponse(Company company) {

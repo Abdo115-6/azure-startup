@@ -1,9 +1,7 @@
 package com.smarterp.partner.controller;
 
-import com.smarterp.common.exception.ResourceNotFoundException;
-import com.smarterp.partner.model.Partner;
 import com.smarterp.partner.dto.PartnerDto;
-import com.smarterp.partner.repository.PartnerRepository;
+import com.smarterp.partner.service.PartnerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,62 +22,32 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PartnerController {
 
-    private final PartnerRepository partnerRepository;
+    private final PartnerService partnerService;
 
     @GetMapping
     public List<PartnerDto> listPartners() {
-        return partnerRepository.findAll().stream().map(this::toDto).toList();
+        return partnerService.listPartners();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PartnerDto createPartner(@Valid @RequestBody PartnerDto request) {
-        if (partnerRepository.existsByEmailIgnoreCase(request.getEmail())) {
-            throw new com.smarterp.common.exception.BusinessException("Partner email already exists");
-        }
-        Partner partner = new Partner();
-        partner.setName(request.getName().trim());
-        partner.setEmail(request.getEmail().trim());
-        partner.setState(request.getState());
-        return toDto(partnerRepository.save(partner));
+        return partnerService.createPartner(request);
     }
 
     @GetMapping("/{id}")
     public PartnerDto getPartner(@PathVariable Long id) {
-        Partner partner = partnerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Partner", id));
-
-        return toDto(partner);
+        return partnerService.getPartner(id);
     }
 
     @PutMapping("/{id}")
     public PartnerDto updatePartner(@PathVariable Long id, @Valid @RequestBody PartnerDto request) {
-        Partner partner = partnerRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Partner", id));
-        if (partnerRepository.existsByEmailIgnoreCaseAndIdNot(request.getEmail(), id)) {
-            throw new com.smarterp.common.exception.BusinessException("Partner email already exists");
-        }
-        partner.setName(request.getName().trim());
-        partner.setEmail(request.getEmail().trim());
-        partner.setState(request.getState());
-        return toDto(partnerRepository.save(partner));
+        return partnerService.updatePartner(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePartner(@PathVariable Long id) {
-        if (!partnerRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Partner", id);
-        }
-        partnerRepository.deleteById(id);
-    }
-
-    private PartnerDto toDto(Partner partner) {
-        PartnerDto dto = new PartnerDto();
-        dto.setId(partner.getId());
-        dto.setName(partner.getName());
-        dto.setEmail(partner.getEmail());
-        dto.setState(partner.getState());
-        return dto;
+        partnerService.deletePartner(id);
     }
 }

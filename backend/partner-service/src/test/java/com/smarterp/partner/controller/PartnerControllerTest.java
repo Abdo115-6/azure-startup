@@ -5,6 +5,8 @@ import com.smarterp.partner.model.Partner;
 import com.smarterp.partner.controller.PartnerController;
 import com.smarterp.partner.dto.PartnerDto;
 import com.smarterp.partner.repository.PartnerRepository;
+import com.smarterp.partner.mapper.PartnerMapper;
+import com.smarterp.partner.service.PartnerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,7 +29,8 @@ class PartnerControllerTest {
     @BeforeEach
     void setUp() {
         repository = mock(PartnerRepository.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new PartnerController(repository)).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(
+            new PartnerController(new PartnerService(repository, new PartnerMapper()))).build();
         objectMapper = new ObjectMapper();
     }
 

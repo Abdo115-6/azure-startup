@@ -1,10 +1,7 @@
 package com.smarterp.sales.controller;
 
-import com.smarterp.common.exception.ResourceNotFoundException;
-import com.smarterp.sales.model.Product;
 import com.smarterp.sales.dto.ProductDto;
-import com.smarterp.sales.repository.ProductRepository;
-import com.smarterp.common.exception.BusinessException;
+import com.smarterp.sales.service.ProductService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,68 +22,32 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ProductController {
 
-    private final ProductRepository productRepository;
+    private final ProductService productService;
 
     @GetMapping("/products")
     public List<ProductDto> listProducts() {
-        return productRepository.findAll().stream().map(this::toDto).toList();
+        return productService.listProducts();
     }
 
     @PostMapping("/products")
     @ResponseStatus(HttpStatus.CREATED)
     public ProductDto createProduct(@Valid @RequestBody ProductDto request) {
-        if (productRepository.existsBySkuIgnoreCase(request.getSku())) {
-            throw new BusinessException("Product SKU already exists");
-        }
-        Product product = new Product();
-        apply(product, request);
-        return toDto(productRepository.save(product));
+        return productService.createProduct(request);
     }
 
     @GetMapping("/products/{id}")
     public ProductDto getProduct(@PathVariable Long id) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
-
-        return toDto(product);
+        return productService.getProduct(id);
     }
 
     @PutMapping("/products/{id}")
     public ProductDto updateProduct(@PathVariable Long id, @Valid @RequestBody ProductDto request) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Product", id));
-        if (productRepository.existsBySkuIgnoreCaseAndIdNot(request.getSku(), id)) {
-            throw new BusinessException("Product SKU already exists");
-        }
-        apply(product, request);
-        return toDto(productRepository.save(product));
+        return productService.updateProduct(id, request);
     }
 
     @DeleteMapping("/products/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteProduct(@PathVariable Long id) {
-        if (!productRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Product", id);
-        }
-        productRepository.deleteById(id);
-    }
-
-    private void apply(Product product, ProductDto dto) {
-        product.setName(dto.getName().trim());
-        product.setSku(dto.getSku().trim());
-        product.setDescription(dto.getDescription());
-        product.setPrice(dto.getPrice());
-        product.setStockQuantity(dto.getStockQuantity());
-    }
-
-    private ProductDto toDto(Product product) {
-        ProductDto dto = new ProductDto();
-        dto.setId(product.getId());
-        dto.setName(product.getName());
-        dto.setSku(product.getSku());
-        dto.setDescription(product.getDescription());
-        dto.setPrice(product.getPrice());
-        dto.setStockQuantity(product.getStockQuantity());
-        return dto;
+        productService.deleteProduct(id);
     }
 }

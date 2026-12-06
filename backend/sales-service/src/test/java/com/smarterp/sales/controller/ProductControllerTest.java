@@ -4,7 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.smarterp.sales.model.Product;
 import com.smarterp.sales.controller.ProductController;
 import com.smarterp.sales.dto.ProductDto;
+import com.smarterp.sales.mapper.ProductMapper;
 import com.smarterp.sales.repository.ProductRepository;
+import com.smarterp.sales.service.ProductService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,7 +29,8 @@ class ProductControllerTest {
     @BeforeEach
     void setUp() {
         repository = mock(ProductRepository.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new ProductController(repository)).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(
+            new ProductController(new ProductService(repository, new ProductMapper()))).build();
         objectMapper = new ObjectMapper();
     }
 

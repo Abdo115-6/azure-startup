@@ -7,5 +7,5 @@ import java.util.Optional;
 
 public interface CompanyRepository extends JpaRepository<Company, Long> {
     boolean existsByTaxIdentifierIgnoreCase(String taxIdentifier);
-    Optional<Company> findByTaxIdentifierIgnoreCase(String taxIdentifier);
+    boolean existsByTaxIdentifierIgnoreCaseAndIdNot(String taxIdentifier, Long id);
 }

@@ -47,7 +47,7 @@ public class SalesOrderService {
     @Transactional
     public SalesOrder createOrder(CreateSalesOrderDto request, String idempotencyKey) {
         if (idempotencyKey == null || idempotencyKey.isBlank() || idempotencyKey.length() > 255) {
-            throw new IllegalArgumentException("ClÃ© d'idempotence invalide");
+            throw new IllegalArgumentException("Clé d'idempotence invalide");
         }
         String key = idempotencyKey.trim();
         idempotencyKeyLocker.lock(key);
@@ -57,7 +57,7 @@ public class SalesOrderService {
             SalesOrder existing = previous.get();
             if (!sameRequest(existing, request)) {
                 throw new IdempotencyConflictException(
-                        "Cette clÃ© d'idempotence a dÃ©jÃ  Ã©tÃ© utilisÃ©e avec une demande diffÃ©rente");
+                        "Cette clé d'idempotence a déjà été utilisée avec une demande différente");
             }
             return existing;
         }
@@ -125,7 +125,7 @@ public class SalesOrderService {
         }
         if (order.getStatus() != SalesOrder.OrderStatus.PENDING) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "La commande ne peut plus Ãªtre confirmÃ©e");
+                    "La commande ne peut plus être confirmée");
         }
 
         PartnerDto partner = remoteReads.partnerForWrite(order.getPartnerId());

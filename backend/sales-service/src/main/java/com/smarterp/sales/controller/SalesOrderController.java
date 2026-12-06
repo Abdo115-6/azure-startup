@@ -38,7 +38,7 @@ public class SalesOrderController {
         return Map.of(
                 "headers", Map.of("idempotencyKey", "demo-order-" + System.currentTimeMillis()),
                 "body", Map.of(
-                        "partnerId", 16110,
+                        "partnerId", 11,
                         "lines", java.util.List.of(Map.of("productId", 1, "quantity", 1))
                 )
         );

@@ -1,6 +1,7 @@
 package com.smarterp.procurement.controller;
 
 import com.smarterp.procurement.dto.CreatePurchaseOrderRequest;
+import com.smarterp.procurement.dto.PurchaseOrderDetailsResponse;
 import com.smarterp.procurement.dto.PurchaseOrderResponse;
 import com.smarterp.procurement.service.ProcurementService;
 import jakarta.validation.Valid;
@@ -39,6 +40,11 @@ public class ProcurementController {
     @GetMapping("/{id}")
     public PurchaseOrderResponse get(@PathVariable @Positive Long id) {
         return service.get(id);
+    }
+
+    @GetMapping("/{id}/details")
+    public PurchaseOrderDetailsResponse getDetails(@PathVariable @Positive Long id) {
+        return service.getDetails(id);
     }
 
     @PostMapping("/{id}/place")

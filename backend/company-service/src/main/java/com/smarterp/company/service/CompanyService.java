@@ -43,8 +43,28 @@ public class CompanyService {
 
     @Transactional(readOnly = true)
     public CompanyResponse get(Long id) {
-        Company company = repository.findById(id).orElseThrow(() ->
+        return mapper.toResponse(find(id));
+    }
+
+    public CompanyResponse update(Long id, CreateCompanyRequest request) {
+        Company company = find(id);
+        String taxIdentifier = policy.normalizeTaxIdentifier(request.taxIdentifier());
+        if (repository.existsByTaxIdentifierIgnoreCaseAndIdNot(taxIdentifier, id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Company tax identifier already exists");
+        }
+        mapper.update(company, request, taxIdentifier);
+        return mapper.toResponse(repository.save(company));
+    }
+
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Company " + id + " was not found");
+        }
+        repository.deleteById(id);
+    }
+
+    private Company find(Long id) {
+        return repository.findById(id).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Company " + id + " was not found"));
-        return mapper.toResponse(company);
     }
 }
