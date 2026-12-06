@@ -12,7 +12,7 @@ spring:
         webflux:
           globalcors:
             cors-configurations:
-              '[/**]':
+              "[/**]":
                 allowed-origins: ${FRONTEND_URL:http://localhost:5173}
                 allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
                 allowed-headers: "*"
@@ -26,7 +26,15 @@ spring:
             - id: company-service
               uri: lb://company-service
               predicates:
-                - Path=/api/company/**,/api/departments/**,/api/employees/**
+                - Path=/api/company/**,/api/departments/**
+            - id: employee-service
+              uri: lb://employee-service
+              predicates:
+                - Path=/api/employees/**
+            - id: recruitment-service
+              uri: lb://recruitment-service
+              predicates:
+                - Path=/api/recruitment/**
             - id: partner-service
               uri: lb://partner-service
               predicates:
@@ -47,6 +55,18 @@ spring:
               uri: lb://document-ai-service
               predicates:
                 - Path=/api/documents/**
+            - id: reservation-service
+              uri: lb://reservation-service
+              predicates:
+                - Path=/api/reservations/**
+            - id: inventory-service
+              uri: lb://inventory-service
+              predicates:
+                - Path=/api/inventory/**
+            - id: procurement-service
+              uri: lb://procurement-service
+              predicates:
+                - Path=/api/procurement/**
 
 eureka:
   client:

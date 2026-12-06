@@ -24,10 +24,15 @@
         <module>api-gateway</module>
         <module>auth-service</module>
         <module>company-service</module>
+        <module>employee-service</module>
         <module>partner-service</module>
         <module>sales-service</module>
         <module>accounting-service</module>
         <module>document-ai-service</module>
+        <module>reservation-service</module>
+        <module>inventory-service</module>
+        <module>procurement-service</module>
+        <module>recruitment-service</module>
         <module>notification-service</module>
     </modules>
 
