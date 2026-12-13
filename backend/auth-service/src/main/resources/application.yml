@@ -10,12 +10,20 @@ spring:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/auth_db
     username: ${DB_USERNAME:smarterp}
     password: ${DB_PASSWORD:smarterp}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:3}
+      minimum-idle: ${DB_POOL_MIN_IDLE:1}
   jpa:
     hibernate:
       ddl-auto: validate
     open-in-view: false
   flyway:
     enabled: true
+
+smarterp:
+  jwt:
+    secret: ${JWT_SECRET:local-development-only-change-this-before-production-2026}
+    access-token-validity: ${JWT_ACCESS_TOKEN_VALIDITY:15m}
 
 eureka:
   client:
