@@ -3,6 +3,7 @@ package com.smarterp.sales.service;
 import com.smarterp.common.exception.ResourceNotFoundException;
 import com.smarterp.sales.dto.CreateSalesOrderDto;
 import com.smarterp.sales.dto.ProductDto;
+import com.smarterp.sales.dto.SalesDashboardResponse;
 import com.smarterp.sales.dto.SalesOrderDto;
 import com.smarterp.sales.dto.SalesOrderLineDto;
 import com.smarterp.sales.exception.IdempotencyConflictException;
@@ -188,5 +189,15 @@ public class SalesOrderService {
             dto.getLines().add(lineDto);
         }
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public SalesDashboardResponse getDashboard() {
+        return new SalesDashboardResponse(
+                salesOrderRepository.count(),
+                salesOrderRepository.countByStatus(SalesOrder.OrderStatus.PENDING),
+                salesOrderRepository.countByStatus(SalesOrder.OrderStatus.CONFIRMED),
+                salesOrderRepository.countByStatus(SalesOrder.OrderStatus.CANCELLED),
+                salesOrderRepository.totalOrderAmount());
     }
 }

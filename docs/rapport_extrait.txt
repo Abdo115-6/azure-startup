@@ -1,0 +1,738 @@
+SmartERP — Rapport de projet
+Chapitre 1 — Contexte, étude de l'existant et méthodologie
+SmartERP est une application web de gestion intégrée (Java, Spring Boot, microservices).
+Elle centralise les opérations commerciales, administratives et financières, avec une saisie
+assistée par IA et validée par un humain.
+1.1 Objectifs
+Centraliser la gestion et automatiser les tâches répétitives.
+Suivre les commandes, factures et paiements.
+Adapter les accès aux rôles et protéger les données.
+Réduire les erreurs de saisie grâce à l'IA et fournir des tableaux de bord.
+1.2 Étude de l'existant
+Le cahier des exigences ne décrit aucun système interne à remplacer. L'étude porte donc
+sur les solutions du marché. Si une entreprise d'accueil utilise déjà un outil (Excel, logiciel
+de facturation), il faudra l'ajouter ici.
+Solution
+Points forts
+Inconvénients pour ce besoin
+Odoo Community
+Gratuit, open source (LGPL),
+modulaire
+Pas de support officiel ;
+comptabilité avancée et
+numérisation IA des factures
+réservées à l'édition payante
+Odoo Enterprise
+Complet, support officiel
+Abonnement par utilisateur et par
+mois
+ERPNext
+Entièrement open source
+(GPLv3), couverture large
+Socle Python/Frappe, différent de
+la cible Java ; réseau de
+partenaires plus restreint
+Dolibarr
+Open source (GPL), modules
+activables, adapté aux petites
+structures
+Socle PHP ; architecture
+différente des microservices
+visés
+Tableurs et saisie
+manuelle
+Simples, peu coûteux
+Données dispersées, ressaisie,
+erreurs, droits d'accès limités
+SmartERP — Rapport de projet
+Page 1 of 18
+\n1.3 Critique de l'existant et valeur ajoutée
+Des ERP existent : SmartERP ne prétend pas les remplacer sur tout leur périmètre. Sa
+valeur ajoutée visée est la suivante :
+1.4 Étude comparative des méthodologies
+Choix : Scrum. Le projet est modulaire, plusieurs décisions restent à confirmer et le
+professeur peut suivre chaque incrément.
+1.5 La méthode Scrum
+Selon le Guide Scrum 2020, Scrum repose sur la transparence, l'inspection et l'adaptation.
+Limite constatée
+Réponse de SmartERP
+Fonctions avancées parfois payantes
+Extraction IA des factures intégrée au
+périmètre
+Saisie manuelle des documents
+PDF, JPG, PNG et XLSX analysés, champs
+préremplis
+Risque d'erreurs d'une automatisation
+aveugle
+Validation humaine obligatoire (RG-09)
+Adaptation à une équipe Java
+Spring Boot, services indépendants, une base
+par service
+Accès externes à organiser
+Espaces dédiés aux clients et fournisseurs
+Critère
+Cascade
+Cycle en V
+Kanban
+XP
+Scrum
+Organisation
+Phases
+séquentielles
+Phases avec
+tests associés
+Flux
+continu
+Itérations
+courtes
+Sprints à durée
+fixe
+Changement des
+besoins
+Difficile
+Difficile
+Très souple
+Très souple
+Souple, à chaque
+sprint
+Livraison
+En fin de projet
+En fin de projet
+Continue
+Fréquente
+Un incrément par
+sprint
+Rôles définis
+Classiques
+Classiques
+Aucun
+imposé
+Plusieurs
+3 responsabilités
+Adéquation à
+SmartERP
+Faible
+Moyenne
+Moyenne
+Moyenne
+Forte
+SmartERP — Rapport de projet
+Page 2 of 18
+\nDefinition of Done proposée : code revu et fusionné, tests réussis, API documentée,
+autorisations vérifiées côté serveur, démonstration possible.
+1.6 Azure DevOps
+La licence Basic est gratuite pour les 5 premiers utilisateurs.
+Élément
+Contenu
+Application à SmartERP
+Responsabilités
+Product Owner, Scrum Master,
+Developers
+Youssef AMARGUI : Product
+Owner et Developer ; Abdelkrim
+ERRAJI : Scrum Master et
+Developer
+Événements
+Sprint, Sprint Planning, Daily Scrum,
+Sprint Review, Rétrospective
+Sprints courts de 2 à 5 jours
+Artefacts
+Product Backlog, Sprint Backlog,
+Increment
+Backlog issu des RF-01 à RF-49
+Engagements
+Product Goal, Sprint Goal,
+Definition of Done
+Objectif défini pour chaque sprint
+Service
+Usage dans le projet
+Azure Boards
+Epics, user stories, tâches, tableau et sprints
+Azure Repos
+Code Git, branches et pull requests
+Azure Pipelines
+Compilation, tests, images Docker, déploiement
+Azure Artifacts
+Paquets partagés, si nécessaire
+Azure Test Plans
+Option payante ; non requise pour ce projet
+Critère
+Azure DevOps
+Jira + GitHub
+GitLab
+Gestion Scrum
+Intégrée
+(Boards)
+Intégrée (Jira)
+Intégrée, plus
+simple
+Code et CI/CD
+Même
+plateforme
+Deux outils à
+relier
+Même plateforme
+Traçabilité story → commit →
+build
+Native
+Par intégration
+Native
+SmartERP — Rapport de projet
+Page 3 of 18
+\nChoix : Azure DevOps, conforme à la demande d'encadrement. Le cahier proposait
+GitHub Actions pour la CI/CD : Azure Pipelines le remplace (choix à valider).
+1.7 Planification : sprints et diagramme de Gantt
+Le projet est mené par Youssef AMARGUI et Abdelkrim ERRAJI du 15/11 au 15/12/2026, soit
+31 jours : un Sprint 0 de cadrage puis 7 sprints courts. Ce délai impose de livrer un
+périmètre essentiel (MVP) ; le reste demeure dans le Product Backlog.
+Planning Gantt · 8 sprints
+Sprint
+Période (2026)
+Objectif
+Exigences
+S0
+15/11 – 26/11
+Cadrer le projet
+Points ouverts, RNF-01 à 05
+S1
+27/11 – 29/11
+Sécuriser l'accès
+RF-01 à 05
+S2
+30/11 – 02/12
+Référentiels de gestion
+RF-06 à 10, 14, 15, 18 à 20
+S3
+03/12 – 05/12
+Vendre, acheter, facturer
+RF-21 à 30
+S4
+06/12 – 08/12
+Payer et consulter
+RF-11 à 13, 16, 17, 31 à 36
+S5
+09/12 – 11/12
+Extraire les documents
+RF-37 à 44
+S6
+12/12 – 13/12
+Piloter et notifier
+RF-45 à 49
+S7
+14/12 – 15/12
+Stabiliser et livrer
+RNF-11 à 20, CA-01 à 11
+SmartERP — Rapport de projet
+Page 4 of 18
+\nPriorités pour le 15/12 (proposition). Les travaux détaillés ci-dessous décrivent le
+périmètre complet ; seuls les éléments essentiels sont engagés.
+Sprint 0 — Cadrage (15/11 – 26/11/2026)
+Travaux : valider le périmètre et les points ouverts ; rédiger le Product Backlog dans
+Azure Boards ; définir l'architecture ; créer le dépôt, le pipeline initial et Docker
+Compose ; maquetter les écrans.
+Livrables : backlog priorisé, diagrammes UML initiaux, maquettes, environnement
+prêt.
+Terminé quand : le Product Owner valide le backlog et un service vide se compile
+dans le pipeline.
+État au 26/11 : le squelette du projet est réalisé et versionné dans un dépôt Git.
+Sprint 1 — Authentification et utilisateurs (27/11 – 29/11/2026)
+User story : en tant qu'utilisateur, je veux me connecter afin d'accéder à mon espace.
+Travaux : API Gateway ; Auth Service et auth_db ; connexion JWT et déconnexion ;
+comptes (créer, modifier, désactiver) ; rôles et permissions ; profil ; réinitialisation du
+mot de passe ; écrans React ; tests.
+Règles : RG-01, RG-04 ; RNF-06, RNF-07.
+Livrables : service d'authentification et interface d'administration.
+Terminé quand : CA-01 et CA-02 sont validés.
+Sprint
+Essentiel (MVP)
+Reporté
+S1
+RF-01 à 03
+RF-04, 05
+S2
+RF-09, 10, 14
+RF-06 à 08, 15, 18 à 20
+S3
+RF-21, 22, 25 à 28
+RF-23, 24, 29, 30
+S4
+RF-11, 31, 33
+RF-12, 13, 16, 17, 32, 34 à 36
+S5
+RF-37 à 41, 43, 44 (factures PDF et
+images d'abord)
+RF-42, import XLSX
+S6
+RF-46 (indicateurs simples)
+RF-45, 47 à 49
+S7
+Tests CA-01 à 10, démonstration, rapport
+Performance avancée, sauvegarde et
+restauration
+SmartERP — Rapport de projet
+Page 5 of 18
+\nSprint 2 — Entreprises, employés et partenaires (30/11 – 02/12/2026)
+User story : en tant qu'utilisateur autorisé, je veux gérer les fiches afin de préparer les
+opérations.
+Travaux : services Company & Employee et Partner ; bases associées ; entreprise,
+départements, affectations, comptes employés ; clients et fournisseurs ; création de
+leurs espaces ; recherche ; écrans et tests.
+Règles : RG-12 si le multi-entreprises est retenu.
+Livrables : deux services, API documentées, formulaires.
+Terminé quand : CA-03 est validé et les accès par rôle sont testés.
+Sprint 3 — Commandes et factures (03/12 – 05/12/2026)
+User story : en tant que responsable commercial ou des achats, je veux gérer les
+commandes et leurs factures.
+Travaux : Invoice & Order Service ; commandes et lignes ; statuts ; factures brouillon
+et validation ; calcul HT, taxes, TTC ; association commande-facture ; PDF ; recherche
+et filtres ; échéances.
+Règles : RG-05, RG-08.
+Livrables : cycle commande → facture → PDF.
+Terminé quand : CA-05 et CA-06 sont validés. L'affichage des paiements (RF-30) est
+complété en S4.
+Sprint 4 — Comptabilité et espaces externes (06/12 – 08/12/2026)
+User story : en tant que comptable, je veux enregistrer les paiements afin de suivre
+les soldes.
+Travaux : Accounting Service ; paiements partiels et affectations ; soldes ; statut en
+retard ; recettes et dépenses ; rapports ; export Excel ; historique ; espaces client et
+fournisseur.
+Règles : RG-02, 03, 06, 07, 10 ; RNF-09, RNF-17.
+Livrables : module comptable et espaces externes.
+Terminé quand : CA-04 et CA-07 sont validés.
+Sprint 5 — IA et documents (09/12 – 11/12/2026)
+User story : en tant que comptable, je veux importer une facture afin de préremplir le
+formulaire.
+SmartERP — Rapport de projet
+Page 6 of 18
+\nTravaux : service Python/FastAPI (à valider) ; contrôle des fichiers ; PDFBox côté Java
+ou bibliothèque Python équivalente ; Tesseract ; lecture Excel ; extraction JSON ;
+anomalies ; écran de vérification ; conservation de l'original.
+Règles : RG-09, RG-11 ; RNF-12, 18, 19.
+Livrables : parcours import → vérification → enregistrement.
+Terminé quand : CA-08, CA-09 et CA-10 sont validés.
+Sprint 6 — Tableaux de bord et notifications (12/12 – 13/12/2026)
+User story : en tant que responsable, je veux voir les indicateurs afin de suivre
+l'activité.
+Travaux : tableaux de bord par rôle ; nombre et montant des factures, paiements,
+impayés ; opérations récentes ; notifications d'échéance et d'opérations importantes.
+Livrables : tableaux de bord et centre de notifications.
+Terminé quand : les indicateurs concordent avec les données des services.
+Sprint 7 — Stabilisation et livraison (14/12 – 15/12/2026)
+Travaux : tests d'intégration et de recette ; sécurité ; performance ; sauvegarde et
+restauration ; déploiement Docker ; supervision Actuator ; documentation et
+soutenance.
+Livrables : version 1.0, rapport de tests, guide d'installation, rapport final.
+Terminé quand : les critères d'acceptation validés passent. CA-11 doit d'abord être
+précisé.
+Chapitre 2 — Analyse des besoins
+2.1 Acteurs
+Acteur
+Besoin principal
+Administrateur
+Comptes, rôles, autorisations
+Responsable d'entreprise
+Supervision, indicateurs, validations
+Comptable
+Factures, paiements, rapports
+Responsable commercial
+Clients, commandes clients, ventes
+Responsable des achats
+Fournisseurs, commandes et factures d'achat
+Responsable RH
+Employés et services
+SmartERP — Rapport de projet
+Page 7 of 18
+\n2.2 Besoins fonctionnels
+2.3 Besoins non fonctionnels
+Acteur
+Besoin principal
+Gestionnaire de stock
+Produits et stocks (exigences à détailler)
+Employé standard
+Profil et opérations autorisées
+Client / Fournisseur
+Consultation de ses propres données
+Module
+Exigences
+Résumé
+Authentification
+RF-01 à 05
+Connexion, comptes, rôles, profil, mot de passe
+Entreprise
+RF-06 à 08
+Informations, activités, départements
+Clients
+RF-09 à 13
+Fiches, espace personnel, factures PDF
+Fournisseurs
+RF-14 à 17
+Fiches, espace, commandes, paiements
+Employés
+RF-18 à 20
+Comptes, affectations, accès
+Commandes
+RF-21 à 24
+Création, contenu, statuts, lien facture
+Factures
+RF-25 à 30
+Brouillons, calculs, PDF, statuts, recherche
+Comptabilité
+RF-31 à 36
+Paiements, soldes, rapports, export Excel
+IA documentaire
+RF-37 à 44
+Import, extraction, contrôle, validation
+Pilotage
+RF-45 à 49
+Tableaux de bord, notifications
+Catégorie
+Exigences
+Attente
+Architecture
+RNF-01 à 05
+Spring Boot, microservices, REST documenté
+Sécurité
+RNF-06 à 10
+Authentification, contrôle serveur, protection,
+traçabilité
+Performance
+RNF-11 à 13
+Réponse adaptée, IA non bloquante, résilience
+Ergonomie
+RNF-14 à 16
+Interface claire et responsive
+Fiabilité
+RNF-17 à 20
+Cohérence, contrôle des fichiers, sauvegarde
+SmartERP — Rapport de projet
+Page 8 of 18
+\n2.4 Diagramme de cas d'utilisation global
+Tous les cas supposent une authentification préalable.
+2.5 Descriptions des cas d'utilisation principaux
+Diagramme de cas d'utilisation global
+Élément
+S'authentifier
+Enregistrer un
+paiement
+Importer une facture
+(IA)
+Acteur
+Tout utilisateur
+Comptable
+Utilisateur autorisé
+Précondition
+Compte actif
+Facture validée avec
+solde positif
+Utilisateur connecté,
+fichier PDF, JPG, PNG
+ou XLSX
+SmartERP — Rapport de projet
+Page 9 of 18
+\n2.6 Diagrammes de séquence
+Authentification
+Enregistrement d'un paiement
+Élément
+S'authentifier
+Enregistrer un
+paiement
+Importer une facture
+(IA)
+Scénario
+nominal
+Saisie, vérification,
+jeton JWT, accès à
+l'espace
+Sélection, saisie du
+montant,
+enregistrement, mise à
+jour du solde
+Import, analyse,
+préremplissage,
+correction, validation
+Exception
+Identifiants invalides
+ou compte
+désactivé
+Montant invalide ou
+supérieur au solde
+(règle proposée)
+Fichier rejeté, analyse
+en échec, champs
+incohérents
+Postcondition
+Session ouverte
+Statut partiellement
+payée ou payée
+Facture enregistrée et
+liée à l'original
+Diagramme de séquence · Authentification
+SmartERP — Rapport de projet
+Page 10 of 18
+\nImport d'une facture avec l'IA
+Diagramme de séquence · Paiement
+Diagramme de séquence · Import IA
+SmartERP — Rapport de projet
+Page 11 of 18
+\n2.7 Diagramme de classes (modèle du domaine)
+Attributs proposés. Les liens entre services se font par identifiant, sans clé étrangère
+entre bases.
+Une commande concerne soit un client, soit un fournisseur, jamais les deux.
+Chapitre 3 — Conception
+3.1 Architecture générale
+Six microservices métier sont placés derrière une API Gateway. Chacun possède sa base.
+Diagramme de classes
+SmartERP — Rapport de projet
+Page 12 of 18
+\n3.2 Services et données
+Architecture générale
+Service
+Responsabilité
+Tables principales
+Auth
+Comptes, rôles, JWT
+users, roles, permissions, user_roles,
+role_permissions, refresh_tokens
+Company &
+Employee
+Entreprise et
+employés
+companies, departments, employees,
+positions
+Partner
+Clients et
+fournisseurs
+clients, suppliers, partner_contacts
+Invoice & Order
+Commandes et
+factures
+orders, order_items, invoices, invoice_items
+Accounting
+Paiements et
+finances
+payments, payment_allocations, expenses,
+financial_transactions
+Document AI
+Import et extraction
+documents, extraction_jobs,
+extraction_results
+SmartERP — Rapport de projet
+Page 13 of 18
+\n3.3 Principales API REST (proposition)
+3.4 Cycle de vie d'une facture
+La procédure de correction après validation (RG-05) reste à définir. Le statut d'une
+facture en retard partiellement réglée aussi.
+Méthode et chemin
+Rôle
+POST /api/auth/login
+Connexion
+POST /api/users
+Créer un compte
+GET, POST /api/clients
+Lister, créer des clients
+GET, POST /api/suppliers
+Lister, créer des fournisseurs
+GET, POST /api/orders
+Gérer les commandes
+GET, POST /api/invoices
+Gérer les factures
+GET /api/invoices/{id}/pdf
+Télécharger le PDF
+POST /api/payments
+Enregistrer un paiement
+POST /api/documents
+Importer un document
+GET /api/documents/{id}/result
+Lire l'extraction
+Cycle de vie d'une facture
+SmartERP — Rapport de projet
+Page 14 of 18
+\n3.5 Conception de la sécurité
+Spring Security et JWT ; vérification des autorisations dans chaque service.
+HTTPS, mots de passe hachés, journal des opérations sensibles.
+Cloisonnement des clients et fournisseurs (RG-02, RG-03).
+3.6 Conception du traitement IA
+1. Importation et contrôle du fichier.
+2. Lecture : texte PDF, OCR pour scans et images, cellules Excel.
+3. Extraction et structuration en JSON.
+4. Préremplissage et signalement des anomalies.
+5. Vérification humaine, validation et enregistrement.
+3.7 Interfaces à maquetter
+Connexion, tableau de bord par rôle, listes et formulaires des partenaires, commandes,
+factures, paiements, écran de vérification IA (original à côté des champs), espaces client
+et fournisseur.
+Chapitre 4 — Réalisation
+Au 26/11/2026, le squelette du projet est réalisé et versionné dans un dépôt Git. Ce
+chapitre présente l'environnement prévu et les preuves à ajouter sprint après sprint.
+Module (L lecture, E écriture, V validation)
+Comptable
+Commercial
+Achats
+RH
+Stock
+Clients
+L
+L/E
+—
+—
+—
+Fournisseurs
+L
+—
+L/E
+—
+—
+Factures
+L/E/V
+L
+L
+—
+—
+Paiements
+L/E
+L
+L
+—
+—
+Commandes clients
+L
+L/E
+—
+—
+L
+Commandes fournisseurs
+L
+—
+L/E
+—
+L
+Employés
+—
+—
+—
+L/E
+—
+Produits et stocks
+L
+L
+L
+—
+L/E
+Rapports financiers
+L
+—
+—
+—
+—
+SmartERP — Rapport de projet
+Page 15 of 18
+\n4.1 Environnement technique
+4.2 Organisation du code (proposée)
+smarterp/
+  frontend/
+  gateway/
+  services/
+    auth-service/
+    company-service/
+    partner-service/
+    invoice-service/
+    accounting-service/
+    document-ai-service/
+  docker-compose.yml
+  azure-pipelines.yml
+4.3 Intégration continue
+Chaque pull request déclenche la compilation, les tests, puis la construction des images
+Docker. La fusion exige un pipeline réussi et une revue.
+Composant
+Technologie
+Frontend
+React.js, TypeScript, Tailwind CSS
+Backend
+Java 21, Spring Boot, Spring Data JPA, Hibernate
+Passerelle et sécurité
+Spring Cloud Gateway, Spring Security, JWT
+Données
+PostgreSQL, une base logique par service
+IA et documents
+Python/FastAPI (à valider), Tesseract, Apache
+PDFBox, Apache POI, modèle d'extraction à choisir
+API
+REST, OpenAPI/Swagger ; RabbitMQ optionnel
+Qualité
+JUnit 5, Mockito
+Déploiement et suivi
+Docker, Docker Compose, Azure Pipelines, Spring
+Boot Actuator
+SmartERP — Rapport de projet
+Page 16 of 18
+\n4.4 Réalisation par sprint (à compléter)
+4.5 Plan de recette
+Points à confirmer
+Sprint
+Captures à insérer
+Résultat obtenu
+S1
+Connexion, gestion des comptes
+S2
+Entreprise, employés, partenaires
+S3
+Commandes, factures, PDF
+S4
+Paiements, rapports, espaces externes
+S5
+Import et vérification IA
+S6
+Tableaux de bord, notifications
+S7
+Déploiement, supervision
+ID
+Test
+Sprint
+Résultat
+CA-01
+Accès avec identifiants valides
+S1
+CA-02
+Refus d'un utilisateur non autorisé
+S1
+CA-03
+Créer et retrouver un client
+S2
+CA-04
+Le client ne voit que ses factures
+S4
+CA-05
+Calculs de facture corrects
+S3
+CA-06
+Génération et téléchargement PDF
+S3
+CA-07
+Solde mis à jour après paiement
+S4
+CA-08
+Import et analyse d'une facture lisible
+S5
+CA-09
+Champs préremplis
+S5
+CA-10
+Correction avant enregistrement
+S5
+CA-11
+Intitulé tronqué dans la source (« Das… ») ;
+probablement le tableau de bord, à confirmer
+S6
+Répartition proposée des rôles Scrum entre les deux membres
+SmartERP — Rapport de projet
+Page 17 of 18
+\nConclusion
+Ce rapport relie les exigences à huit sprints, aux modèles UML et à la conception. Les
+résultats de réalisation et de recette seront ajoutés au fil des sprints.
+Existence d'un système actuel dans une entreprise d'accueil
+Critère CA-11 et permissions manquantes
+Devis et stock : aucune exigence RF détaillée, donc non planifiés
+Multi-entreprises, règles fiscales, correction des factures validées
+Modèle IA, seuils de confiance, objectifs de performance
+SmartERP — Rapport de projet
+Page 18 of 18
