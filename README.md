@@ -4,6 +4,10 @@ SmartERP est un ERP construit avec **Java 21**, **Spring Boot**, **Spring Cloud*
 
 Ce README décrit l'état du code et de la configuration du dépôt. Les diagrammes Mermaid sont rendus directement par GitHub.
 
+## Architecture technologique
+
+La vue des technologies et des communications entre services est dans [docs/architecture-technologies.md](docs/architecture-technologies.md).
+
 ## Modules et services
 
 Le réacteur Maven contient **16 modules** : 12 services métier, la passerelle API, Eureka, le serveur de configuration et la bibliothèque partagée.
