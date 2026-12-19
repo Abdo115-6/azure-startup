@@ -28,6 +28,7 @@
         <module>partner-service</module>
         <module>sales-service</module>
         <module>accounting-service</module>
+        <module>analytics-service</module>
         <module>document-ai-service</module>
         <module>reservation-service</module>
         <module>inventory-service</module>

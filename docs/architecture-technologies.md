@@ -21,6 +21,7 @@ flowchart TB
         partner["partner-service"]
         sales["sales-service"]
         accounting["accounting-service"]
+        analytics["analytics-service"]
         documents["document-ai-service"]
         reservations["reservation-service"]
         inventory["inventory-service"]
@@ -37,6 +38,9 @@ flowchart TB
     sales -->|"OpenFeign HTTP via Eureka: PartnerClient"| partner
     procurement -->|"OpenFeign HTTP via Eureka: PartnerClient"| partner
     sales -.->|"OpenFeign: ProductClient vers /api/sales/products"| sales
+    analytics -->|"OpenFeign: /api/orders/dashboard"| sales
+    analytics -->|"OpenFeign: /api/accounting/summary"| accounting
+    analytics -->|"OpenFeign: /api/inventory/items/low-stock"| inventory
 
     subgraph data["Donnees relationnelles"]
         postgres[("PostgreSQL :5432<br/>bases de donnees separees par service")]
@@ -71,7 +75,7 @@ flowchart TB
     classDef unusedNode fill:#f2f2f2,stroke:#858585,color:#444,stroke-dasharray:5 5
 
     class eureka,config,configRepo platformNode
-    class gateway,auth,company,employee,recruitment,partner,sales,accounting,documents,reservations,inventory,procurement,notifications appNode
+    class gateway,auth,company,employee,recruitment,partner,sales,accounting,analytics,documents,reservations,inventory,procurement,notifications appNode
     class exchange,queue,deadExchange,deadQueue,outbox,publisher,consumer,mailpit messagingNode
     class postgres databaseNode
     class kafka unusedNode
@@ -82,6 +86,7 @@ flowchart TB
 - Le Gateway est le point d'entree HTTP. Il route vers les services avec des URI `lb://`; Eureka fournit la decouverte des instances.
 - Config Server distribue les fichiers YAML du depot `backend/config-repo`. Le Gateway et les services sont configures pour importer cette configuration.
 - Les appels inter-services synchrones identifies utilisent OpenFeign: Sales et Procurement appellent Partner. Sales utilise aussi `ProductClient` vers son propre endpoint de recherche produit.
+- `analytics-service` agrège les indicateurs existants de Sales, Accounting et Inventory via OpenFeign/Eureka. Il ne lit pas leurs bases ; chaque source est signalée `AVAILABLE` ou `UNAVAILABLE` et une source en panne n'efface pas les autres résultats.
 - La confirmation de vente est publiee via une outbox apres commit, puis relayee par RabbitMQ. Notification consomme l'evenement et envoie un e-mail via SMTP; les messages en echec peuvent rejoindre la DLQ.
 - PostgreSQL est partage comme instance locale, avec des bases applicatives separees. Les services de persistance utilisent JPA/JDBC et Flyway; notification-service n'a pas de base relationnelle.
 - Kafka est demarre par Docker Compose et apparait dans la configuration partagee, mais aucun flux Kafka applicatif n'est utilise dans le parcours de notification documente ici.

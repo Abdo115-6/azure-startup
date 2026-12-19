@@ -1,35 +1,36 @@
 # SmartERP
 
-SmartERP est un ERP construit avec **Java 21**, **Spring Boot**, **Spring Cloud** et une architecture de microservices. Le projet couvre les partenaires, les ventes, les employés, le recrutement, les achats, les stocks, les réservations, la comptabilité et le suivi de documents.
+SmartERP est un ERP construit avec **Java 21**, **Spring Boot**, **Spring Cloud** et une architecture de microservices. Le projet couvre les partenaires, les ventes, les employés, le recrutement, les achats, les stocks, les réservations, la comptabilité, le suivi de documents et un tableau de bord opérationnel agrégé.
 
 Ce README décrit l'état du code et de la configuration du dépôt. Les diagrammes Mermaid sont rendus directement par GitHub.
 
 ## Architecture technologique
 
-La vue des technologies et des communications entre services est dans [docs/architecture-technologies.md](docs/architecture-technologies.md).
+La vue des technologies et des communications entre services est dans [docs/architecture-technologies.md](docs/architecture-technologies.md). La conception fonctionnelle, les cas d'utilisation et les diagrammes d'activité sont dans [docs/conception-smart-erp.md](docs/conception-smart-erp.md).
 
 ## Modules et services
 
-Le réacteur Maven contient **16 modules** : 12 services métier, la passerelle API, Eureka, le serveur de configuration et la bibliothèque partagée.
+Le réacteur Maven contient **17 modules** : 13 services métier, la passerelle API, Eureka, le serveur de configuration et la bibliothèque partagée.
 
-| Module                 | Port local | Base de données  | Responsabilité                                        | Préfixes API principaux           |
-| ---------------------- | ---------: | ---------------- | ----------------------------------------------------- | --------------------------------- |
-| `api-gateway`          |       8080 | —                | Entrée HTTP, CORS et routage vers les services        | Toutes les routes métier          |
-| `discovery-server`     |       8761 | —                | Registre Eureka et découverte                         | Console Eureka                    |
-| `config-server`        |       8888 | —                | Configuration centralisée depuis `config-repo`        | API Spring Cloud Config           |
-| `auth-service`         |       8081 | `auth_db`        | Inscription, connexion et émission de JWT             | `/api/auth/**`                    |
-| `company-service`      |       8082 | `company_db`     | CRUD des sociétés                                     | `/api/company/**`                 |
-| `employee-service`     |       8094 | `employee_db`    | Dossiers employés, filtres et statut professionnel    | `/api/employees/**`               |
-| `partner-service`      |       8098 | `partner_db`     | Clients et fournisseurs gérés comme partenaires       | `/api/partners/**`                |
-| `sales-service`        |       8099 | `invoice_db`     | Produits, commandes et confirmation des ventes        | `/api/sales/**`, `/api/orders/**` |
-| `accounting-service`   |       8085 | `accounting_db`  | Écritures de paiement/dépense et résumé par devise    | `/api/accounting/**`              |
-| `document-ai-service`  |       8086 | `document_db`    | Enregistrement des documents et état de traitement    | `/api/documents/**`               |
-| `reservation-service`  |       8097 | `reservation_db` | Réservations de ressources et annulations             | `/api/reservations/**`            |
-| `inventory-service`    |       8096 | `inventory_db`   | Articles, mouvements et seuils de réapprovisionnement | `/api/inventory/**`               |
-| `procurement-service`  |       8095 | `procurement_db` | Commandes d'achat et cycle de réception               | `/api/procurement/orders/**`      |
-| `recruitment-service`  |       8093 | `recruitment_db` | Offres d'emploi et candidatures                       | `/api/recruitment/**`             |
-| `notification-service` |       8087 | —                | Consommation des confirmations de vente et e-mails    | `/api/notifications/**`           |
-| `common-lib`           |          — | —                | Entité d'audit, JWT et exceptions partagés            | —                                 |
+| Module                 | Port local | Base de données  | Responsabilité                                                  | Préfixes API principaux           |
+| ---------------------- | ---------: | ---------------- | --------------------------------------------------------------- | --------------------------------- |
+| `api-gateway`          |       8080 | —                | Entrée HTTP, CORS et routage vers les services                  | Toutes les routes métier          |
+| `discovery-server`     |       8761 | —                | Registre Eureka et découverte                                   | Console Eureka                    |
+| `config-server`        |       8888 | —                | Configuration centralisée depuis `config-repo`                  | API Spring Cloud Config           |
+| `auth-service`         |       8081 | `auth_db`        | Inscription, connexion et émission de JWT                       | `/api/auth/**`                    |
+| `company-service`      |       8082 | `company_db`     | CRUD des sociétés                                               | `/api/company/**`                 |
+| `employee-service`     |       8094 | `employee_db`    | Dossiers employés, filtres et statut professionnel              | `/api/employees/**`               |
+| `partner-service`      |       8098 | `partner_db`     | Clients et fournisseurs gérés comme partenaires                 | `/api/partners/**`                |
+| `sales-service`        |       8099 | `invoice_db`     | Produits, commandes et confirmation des ventes                  | `/api/sales/**`, `/api/orders/**` |
+| `accounting-service`   |       8085 | `accounting_db`  | Écritures de paiement/dépense et résumé par devise              | `/api/accounting/**`              |
+| `analytics-service`    |       8100 | —                | Tableau de bord agrégé ventes, comptabilité et alertes de stock | `/api/analytics/**`               |
+| `document-ai-service`  |       8086 | `document_db`    | Enregistrement des documents et état de traitement              | `/api/documents/**`               |
+| `reservation-service`  |       8097 | `reservation_db` | Réservations de ressources et annulations                       | `/api/reservations/**`            |
+| `inventory-service`    |       8096 | `inventory_db`   | Articles, mouvements et seuils de réapprovisionnement           | `/api/inventory/**`               |
+| `procurement-service`  |       8095 | `procurement_db` | Commandes d'achat et cycle de réception                         | `/api/procurement/orders/**`      |
+| `recruitment-service`  |       8093 | `recruitment_db` | Offres d'emploi et candidatures                                 | `/api/recruitment/**`             |
+| `notification-service` |       8087 | —                | Consommation des confirmations de vente et e-mails              | `/api/notifications/**`           |
+| `common-lib`           |          — | —                | Entité d'audit, JWT et exceptions partagés                      | —                                 |
 
 Les numéros de port sont les valeurs locales par défaut ; `PORT`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` et `EUREKA_URL` peuvent les remplacer selon la configuration du service. Les tables applicatives sont créées par Flyway et Hibernate est configuré en validation (`ddl-auto: validate`).
 
@@ -275,6 +276,7 @@ flowchart TB
     Partner[Partner<br/>:8098]
     Sales[Sales<br/>:8099]
     Accounting[Accounting<br/>:8085]
+    Analytics[Analytics<br/>:8100]
     DocumentAI[Document AI<br/>:8086]
     Notification[Notification<br/>:8087]
   end
@@ -289,6 +291,7 @@ flowchart TB
   Gateway --> Partner
   Gateway --> Sales
   Gateway --> Accounting
+  Gateway --> Analytics
   Gateway --> DocumentAI
   Gateway --> Notification
 
@@ -308,6 +311,9 @@ flowchart TB
   Sales -->|Feign : lecture partenaire| Partner
   Procurement -->|Feign : valider fournisseur / enrichir détail| Partner
   Sales -->|Feign : produit via sales-service lui-même| Sales
+  Analytics -->|Feign : KPI des commandes| Sales
+  Analytics -->|Feign : résumé par devise| Accounting
+  Analytics -->|Feign : articles à réapprovisionner| Inventory
   Sales -->|Outbox transactionnelle| RabbitMQ[RabbitMQ]
   RabbitMQ -->|OrderConfirmedEvent| Notification
   Notification -->|SMTP| Mailpit[Mailpit :1025<br/>UI :8025]
@@ -410,6 +416,7 @@ Sous Windows, utiliser `mvnw.cmd clean verify`. Lancer chaque commande ci-dessou
 ./mvnw -pl partner-service spring-boot:run
 ./mvnw -pl sales-service spring-boot:run
 ./mvnw -pl accounting-service spring-boot:run
+./mvnw -pl analytics-service spring-boot:run
 ./mvnw -pl document-ai-service spring-boot:run
 ./mvnw -pl reservation-service spring-boot:run
 ./mvnw -pl inventory-service spring-boot:run
