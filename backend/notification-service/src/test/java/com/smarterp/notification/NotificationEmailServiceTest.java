@@ -1,5 +1,7 @@
 package com.smarterp.notification;
 
+import com.smarterp.notification.dto.OrderConfirmedEvent;
+import com.smarterp.notification.service.NotificationEmailService;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
