@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    actor Client as Client / Postman
+    participant GW as api-gateway (8080)
+    participant S as sales-service (8099)
+    participant DB as invoice_db
+    participant P as SalesOutboxPublisher
+    participant MQ as RabbitMQ
+    participant N as notification-service (8087)
+    participant MP as Mailpit (SMTP 1025)
+
+    Client->>GW: POST /api/orders/{id}/confirm
+    GW->>S: lb://sales-service
+    S->>DB: UPDATE sales_orders (status = CONFIRMED)
+    S->>DB: INSERT sales_notification_outbox (même transaction)
+    DB-->>S: COMMIT
+    S-->>GW: 200 OK (id, status, totalAmount, notificationStatus = ACCEPTED)
+    GW-->>Client: 200 OK
+
+    loop Toutes les 2 s (outbox-poll-ms)
+        P->>DB: SELECT ... WHERE status = 'PENDING' FOR UPDATE SKIP LOCKED
+        P->>MQ: publish OrderConfirmedEvent (order.confirmed, persistent)
+        MQ-->>P: publisher confirm (ack)
+        P->>DB: UPDATE outbox SET status = 'PUBLISHED'
+    end
+
+    MQ->>N: OrderConfirmedEvent (smarterp.notifications.queue)
+    N->>N: NotificationEmailService.sendOrderConfirmed(event)
+    N->>MP: SMTP e-mail de confirmation
+    MP-->>N: 250 OK
+    N->>MQ: ack après succès SMTP
+    Note over MQ,N: 3 tentatives puis rejet vers la DLQ<br/>smarterp.notifications.dlq

@@ -1,0 +1,145 @@
+classDiagram
+direction LR
+
+class BaseEntity {
+  Long id
+  Long version
+  Instant createdAt
+  String createdBy
+  Instant updatedAt
+  String updatedBy
+}
+class UserAccount {
+  String email
+  String displayName
+  String passwordHash
+  UserRole role
+  boolean enabled
+}
+class Company {
+  String name
+  String taxIdentifier
+  String industry
+  boolean active
+}
+class Employee {
+  String employeeNumber
+  String firstName
+  String lastName
+  String email
+  String phone
+  String jobTitle
+  String departmentName
+  LocalDate hireDate
+  EmploymentStatus status
+}
+class Partner {
+  String name
+  String email
+  Integer state
+}
+class Product {
+  String sku
+  String name
+  String description
+  BigDecimal price
+  Integer stockQuantity
+}
+class SalesOrder {
+  Long partnerId
+  String idempotencyKey
+  Instant orderDate
+  OrderStatus status
+  BigDecimal totalAmount
+}
+class SalesOrderLine {
+  Long productId
+  Integer quantity
+  BigDecimal unitPrice
+  BigDecimal subtotal
+}
+class AccountingEntry {
+  AccountingEntryType type
+  String description
+  BigDecimal amount
+  String currency
+  Long partnerId
+  LocalDate entryDate
+}
+class DocumentRecord {
+  String originalFileName
+  String contentType
+  String storageReference
+  DocumentStatus status
+  String extractedText
+}
+class Reservation {
+  String resourceCode
+  Long partnerId
+  Instant startsAt
+  Instant endsAt
+  String notes
+  ReservationStatus status
+}
+class StockItem {
+  String sku
+  String name
+  String unit
+  int quantityOnHand
+  int reorderLevel
+}
+class StockMovement {
+  StockMovementType type
+  int quantityChange
+  String reference
+}
+class PurchaseOrder {
+  Long supplierPartnerId
+  String currency
+  LocalDate expectedDeliveryDate
+  BigDecimal totalAmount
+  PurchaseOrderStatus status
+}
+class PurchaseOrderLine {
+  String productSku
+  String description
+  int quantity
+  BigDecimal unitPrice
+  BigDecimal lineTotal
+}
+class JobOpening {
+  String title
+  String departmentName
+  String description
+  String location
+  EmploymentType employmentType
+  JobStatus status
+}
+class JobApplication {
+  String candidateName
+  String candidateEmail
+  String resumeReference
+  ApplicationStatus status
+}
+
+BaseEntity <|-- UserAccount
+BaseEntity <|-- Company
+BaseEntity <|-- Employee
+BaseEntity <|-- Partner
+BaseEntity <|-- Product
+BaseEntity <|-- SalesOrder
+BaseEntity <|-- SalesOrderLine
+BaseEntity <|-- AccountingEntry
+BaseEntity <|-- DocumentRecord
+BaseEntity <|-- Reservation
+BaseEntity <|-- StockItem
+BaseEntity <|-- StockMovement
+BaseEntity <|-- PurchaseOrder
+BaseEntity <|-- PurchaseOrderLine
+BaseEntity <|-- JobOpening
+BaseEntity <|-- JobApplication
+
+SalesOrder "1" *-- "1..*" SalesOrderLine
+PurchaseOrder "1" *-- "1..*" PurchaseOrderLine
+JobOpening "1" <-- "0..*" JobApplication
+StockItem "1" <-- "0..*" StockMovement

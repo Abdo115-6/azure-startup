@@ -1,0 +1,9 @@
+classDiagram
+  DocumentController --> DocumentService
+  DocumentController ..> CreateDocumentRequest
+  DocumentController ..> CompleteDocumentRequest
+  DocumentService --> DocumentRepository
+  DocumentRepository --> DocumentRecord
+  DocumentService ..> DocumentResponse
+  BaseEntity <|-- DocumentRecord
+  class DocumentRecord { String originalFileName; String contentType; String storageReference; DocumentStatus status; String extractedText }

@@ -1,0 +1,9 @@
+classDiagram
+  ReservationController --> ReservationService
+  ReservationController ..> CreateReservationRequest
+  ReservationService --> ReservationRepository
+  ReservationRepository --> Reservation
+  ReservationService ..> ReservationResponse
+  ReservationService ..> ReservationCreatedEvent : événement Spring local
+  BaseEntity <|-- Reservation
+  class Reservation { String resourceCode; Long partnerId; Instant startsAt; Instant endsAt; String notes; ReservationStatus status }

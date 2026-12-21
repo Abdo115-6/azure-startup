@@ -1,0 +1,14 @@
+classDiagram
+  InventoryController --> InventoryService
+  InventoryService --> StockItemRepository
+  InventoryService --> StockMovementRepository
+  InventoryService --> InventoryMapper
+  InventoryMapper ..> StockItemResponse
+  InventoryMapper ..> StockMovementResponse
+  StockItemRepository --> StockItem
+  StockMovementRepository --> StockMovement
+  StockItem "1" *-- "0..*" StockMovement
+  BaseEntity <|-- StockItem
+  BaseEntity <|-- StockMovement
+  class StockItem { String sku; String name; String unit; int quantityOnHand; int reorderLevel }
+  class StockMovement { StockMovementType type; int quantityChange; String reference }

@@ -1,0 +1,7 @@
+classDiagram
+  RabbitMQ ..> NotificationConsumer : OrderConfirmedEvent
+  NotificationConsumer --> NotificationEmailService
+  NotificationConsumer --> NotificationRabbitTopology
+  NotificationEmailService ..> SMTP
+  NotificationHealthController --> NotificationEmailService
+  class OrderConfirmedEvent { String eventId; String eventType; Long orderId; String customerEmail; String customerName; BigDecimal totalAmount; Instant occurredAt }

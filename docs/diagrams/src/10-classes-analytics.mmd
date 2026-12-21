@@ -1,0 +1,20 @@
+classDiagram
+  AnalyticsDashboardController --> AnalyticsDashboardService
+  AnalyticsDashboardController ..> OperationsDashboardResponse
+  AnalyticsDashboardService --> SalesDashboardClient
+  AnalyticsDashboardService --> AccountingClient
+  AnalyticsDashboardService --> InventoryClient
+  AnalyticsDashboardService ..> OperationsDashboardResponse
+  AnalyticsDashboardService ..> SalesMetrics
+  AnalyticsDashboardService ..> AccountingMetrics
+  AnalyticsDashboardService ..> StockItemMetric
+  SalesDashboardClient ..> SalesMetrics : HTTP/Feign via Eureka
+  AccountingClient ..> AccountingMetrics : HTTP/Feign via Eureka
+  InventoryClient ..> StockItemMetric : HTTP/Feign via Eureka
+  SalesDashboardClient ..> SalesService : GET /api/orders/dashboard
+  AccountingClient ..> AccountingService : GET /api/accounting/summary?currency=...
+  InventoryClient ..> InventoryService : GET /api/inventory/items/low-stock
+  class OperationsDashboardResponse { Instant generatedAt; String currency; SalesMetrics sales; AccountingMetrics accounting; InventoryMetrics inventory; Map sourceStatus }
+  class SalesMetrics { long totalOrders; long pendingOrders; long confirmedOrders; long cancelledOrders; BigDecimal totalAmount }
+  class AccountingMetrics { String currency; BigDecimal payments; BigDecimal expenses }
+  class StockItemMetric { Long id; String sku; String name; String unit; int quantityOnHand; int reorderLevel; boolean lowStock }

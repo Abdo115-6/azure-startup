@@ -1,0 +1,14 @@
+classDiagram
+  AuthController --> AuthService
+  AuthController ..> RegisterRequest
+  AuthController ..> LoginRequest
+  AuthService --> UserAccountRepository
+  AuthService --> AuthMapper
+  AuthService ..> PasswordEncoder
+  AuthService ..> JwtService
+  UserAccountRepository --> UserAccount
+  AuthMapper ..> AuthResponse
+  AuthService ..> UserRegisteredEvent : événement Spring local
+  BaseEntity <|-- UserAccount
+  class UserAccount { String email; String displayName; String passwordHash; UserRole role; boolean enabled }
+  class UserRegisteredEvent { Long userId; String email; String displayName }

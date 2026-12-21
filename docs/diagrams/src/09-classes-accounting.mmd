@@ -1,0 +1,9 @@
+classDiagram
+  AccountingEntryController --> AccountingEntryService
+  AccountingEntryController ..> CreateAccountingEntryRequest
+  AccountingEntryService --> AccountingEntryRepository
+  AccountingEntryRepository --> AccountingEntry
+  AccountingEntryService ..> AccountingEntryResponse
+  AccountingEntryService ..> AccountingSummaryResponse
+  BaseEntity <|-- AccountingEntry
+  class AccountingEntry { AccountingEntryType type; String description; BigDecimal amount; String currency; Long partnerId; LocalDate entryDate }

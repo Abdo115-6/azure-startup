@@ -7,6 +7,8 @@ SmartERP est une application web de gestion intégrée (ERP) construite avec **J
 Le dépôt contient le backend complet : **17 modules Maven** — 13 services métier, la passerelle API, le serveur de découverte Eureka, le serveur de configuration et la bibliothèque partagée.
 
 > Ce README est le document de référence pour l'évaluation **V0 → V6** : architecture globale, diagrammes de classes (global et par microservice), gestion des références distantes, prérequis, schémas de données, commandes de démarrage et preuves attendues pour chaque jalon.
+>
+> Tous les diagrammes sont des images **PNG** stockées dans [`docs/diagrams/`](docs/diagrams) : ils s'affichent donc aussi bien dans Azure DevOps Repos que sur GitHub ou VS Code. Les sources Mermaid correspondantes sont conservées dans [`docs/diagrams/src/`](docs/diagrams/src) pour pouvoir les régénérer.
 
 ## Sommaire
 
@@ -40,79 +42,7 @@ SmartERP suit une architecture de microservices :
 - **Communication asynchrone** : outbox transactionnelle dans `sales-service`, relayée par RabbitMQ vers `notification-service`, qui envoie les e-mails via SMTP (Mailpit en local).
 - **Aucune clé étrangère inter-bases** : les liens entre services se font par identifiants scalaires, appels HTTP ou événements.
 
-```mermaid
-flowchart TB
-    client["Client HTTP / Postman / Frontend"] -->|"HTTP :8080"| gateway["api-gateway<br/>Spring Cloud Gateway :8080"]
-
-    subgraph platform["Services de plateforme"]
-        eureka["discovery-server<br/>Eureka :8761"]
-        config["config-server<br/>Spring Cloud Config :8888"]
-        repo["backend/config-repo<br/>configuration native"]
-        config -->|"lit les fichiers YAML"| repo
-    end
-
-    subgraph business["Microservices métier"]
-        auth["auth-service :8081"]
-        company["company-service :8082"]
-        accounting["accounting-service :8085"]
-        documentai["document-ai-service :8086"]
-        notification["notification-service :8087"]
-        recruitment["recruitment-service :8093"]
-        employee["employee-service :8094"]
-        procurement["procurement-service :8095"]
-        inventory["inventory-service :8096"]
-        reservation["reservation-service :8097"]
-        partner["partner-service :8098"]
-        sales["sales-service :8099"]
-        analytics["analytics-service :8100"]
-    end
-
-    gateway -->|"HTTP lb://service-name"| business
-    gateway -.->|"découverte"| eureka
-    business -.->|"enregistrement"| eureka
-    config -.->|"configuration au démarrage"| gateway
-    config -.->|"configuration au démarrage"| business
-
-    sales -->|"OpenFeign : PartnerClient"| partner
-    procurement -->|"OpenFeign : PartnerClient"| partner
-    sales -.->|"OpenFeign : ProductClient (appel interne)"| sales
-    analytics -->|"OpenFeign : KPI ventes"| sales
-    analytics -->|"OpenFeign : résumé comptable"| accounting
-    analytics -->|"OpenFeign : articles en stock faible"| inventory
-
-    sales -->|"Outbox transactionnelle"| mq[("RabbitMQ :5672<br/>exchange / queue durable / DLQ")]
-    mq -->|"OrderConfirmedEvent"| notification
-    notification -->|"SMTP :1025"| mailpit["Mailpit<br/>SMTP :1025 · UI :8025"]
-
-    subgraph data["PostgreSQL :5433 — une base logique par service"]
-        db_auth[("auth_db")]
-        db_company[("company_db")]
-        db_employee[("employee_db")]
-        db_recruitment[("recruitment_db")]
-        db_procurement[("procurement_db")]
-        db_inventory[("inventory_db")]
-        db_reservation[("reservation_db")]
-        db_partner[("partner_db")]
-        db_sales[("invoice_db")]
-        db_accounting[("accounting_db")]
-        db_document[("document_db")]
-    end
-
-    auth --> db_auth
-    company --> db_company
-    employee --> db_employee
-    recruitment --> db_recruitment
-    procurement --> db_procurement
-    inventory --> db_inventory
-    reservation --> db_reservation
-    partner --> db_partner
-    sales --> db_sales
-    accounting --> db_accounting
-    documentai --> db_document
-
-    kafka["Kafka :9092 · Kafka UI :8090<br/>présent dans Docker Compose, non utilisé par le flux applicatif"]
-    style kafka stroke-dasharray: 5 5
-```
+![Architecture globale de SmartERP](docs/diagrams/01-architecture-globale.png)
 
 **Lecture du schéma :**
 
@@ -158,65 +88,7 @@ flowchart TB
 
 Vue d'ensemble des acteurs et cas d'utilisation. L'authentification est un préalable fonctionnel pour tous les acteurs ; les autorisations fines restent à généraliser côté serveur (voir [Limites connues](#14-limites-connues)).
 
-```mermaid
-flowchart LR
-  SalesManager[Sales Manager]
-  HRManager[HR Manager]
-  PartnerSupplier[Partner / Supplier]
-  Administrator[Administrator]
-  Accountant[Accountant]
-  ProcurementManager[Procurement Manager]
-  Candidate[Candidate]
-  EmployeeActor[Employee]
-
-  UCProducts([Manage Products])
-  UCSalesOrders([Manage Sales Orders])
-  UCConfirm([Confirm Sales Order])
-  UCNotifications([Send Order Notifications])
-  UCEmployees([Manage Employees])
-  UCRecruitment([Manage Recruitment])
-  UCPartners([Manage Partners])
-  UCUsers([Manage Users])
-  UCCompanies([Manage Companies])
-  UCAuth([Authenticate])
-  UCAccounting([Manage Accounting Entries])
-  UCPurchaseOrders([Manage Purchase Orders])
-  UCInventory([Manage Inventory])
-  UCStockMovements([Track Stock Movements])
-  UCApply([Submit Job Application])
-  UCReservations([Manage Reservations])
-  UCUpload([Upload Documents])
-  UCDocumentStatus([Track Document Status])
-
-  SalesManager --> UCProducts
-  SalesManager --> UCSalesOrders
-  SalesManager --> UCConfirm
-  HRManager --> UCEmployees
-  HRManager --> UCRecruitment
-  PartnerSupplier --> UCPartners
-  Administrator --> UCUsers
-  Administrator --> UCCompanies
-  Administrator --> UCPartners
-  Accountant --> UCAccounting
-  ProcurementManager --> UCPurchaseOrders
-  ProcurementManager --> UCInventory
-  Candidate --> UCApply
-  EmployeeActor --> UCReservations
-  EmployeeActor --> UCUpload
-  EmployeeActor --> UCDocumentStatus
-
-  SalesManager --> UCAuth
-  HRManager --> UCAuth
-  PartnerSupplier --> UCAuth
-  Administrator --> UCAuth
-  Accountant --> UCAuth
-  ProcurementManager --> UCAuth
-  Candidate --> UCAuth
-  EmployeeActor --> UCAuth
-
-  UCConfirm -. include .-> UCNotifications
-  UCInventory -. include .-> UCStockMovements
-```
+![Cas d'utilisation de SmartERP](docs/diagrams/02-cas-utilisation.png)
 
 La conception fonctionnelle détaillée (fiches de cas, diagrammes d'activité, sécurité, traitement IA cible) est dans [`docs/conception-smart-erp.md`](docs/conception-smart-erp.md).
 
@@ -226,153 +98,7 @@ La conception fonctionnelle détaillée (fiches de cas, diagrammes d'activité, 
 
 Toutes les entités JPA héritent de `BaseEntity` (`id`, `version`, `createdAt`, `createdBy`, `updatedAt`, `updatedBy`). Les associations ci-dessous sont les relations ORM réelles, **à l'intérieur d'une même base**. Les identifiants de partenaires, fournisseurs et produits sont des valeurs scalaires : ils ne créent pas de clé étrangère entre bases de microservices.
 
-```mermaid
-classDiagram
-direction LR
-
-class BaseEntity {
-  Long id
-  Long version
-  Instant createdAt
-  String createdBy
-  Instant updatedAt
-  String updatedBy
-}
-class UserAccount {
-  String email
-  String displayName
-  String passwordHash
-  UserRole role
-  boolean enabled
-}
-class Company {
-  String name
-  String taxIdentifier
-  String industry
-  boolean active
-}
-class Employee {
-  String employeeNumber
-  String firstName
-  String lastName
-  String email
-  String phone
-  String jobTitle
-  String departmentName
-  LocalDate hireDate
-  EmploymentStatus status
-}
-class Partner {
-  String name
-  String email
-  Integer state
-}
-class Product {
-  String sku
-  String name
-  String description
-  BigDecimal price
-  Integer stockQuantity
-}
-class SalesOrder {
-  Long partnerId
-  String idempotencyKey
-  Instant orderDate
-  OrderStatus status
-  BigDecimal totalAmount
-}
-class SalesOrderLine {
-  Long productId
-  Integer quantity
-  BigDecimal unitPrice
-  BigDecimal subtotal
-}
-class AccountingEntry {
-  AccountingEntryType type
-  String description
-  BigDecimal amount
-  String currency
-  Long partnerId
-  LocalDate entryDate
-}
-class DocumentRecord {
-  String originalFileName
-  String contentType
-  String storageReference
-  DocumentStatus status
-  String extractedText
-}
-class Reservation {
-  String resourceCode
-  Long partnerId
-  Instant startsAt
-  Instant endsAt
-  String notes
-  ReservationStatus status
-}
-class StockItem {
-  String sku
-  String name
-  String unit
-  int quantityOnHand
-  int reorderLevel
-}
-class StockMovement {
-  StockMovementType type
-  int quantityChange
-  String reference
-}
-class PurchaseOrder {
-  Long supplierPartnerId
-  String currency
-  LocalDate expectedDeliveryDate
-  BigDecimal totalAmount
-  PurchaseOrderStatus status
-}
-class PurchaseOrderLine {
-  String productSku
-  String description
-  int quantity
-  BigDecimal unitPrice
-  BigDecimal lineTotal
-}
-class JobOpening {
-  String title
-  String departmentName
-  String description
-  String location
-  EmploymentType employmentType
-  JobStatus status
-}
-class JobApplication {
-  String candidateName
-  String candidateEmail
-  String resumeReference
-  ApplicationStatus status
-}
-
-BaseEntity <|-- UserAccount
-BaseEntity <|-- Company
-BaseEntity <|-- Employee
-BaseEntity <|-- Partner
-BaseEntity <|-- Product
-BaseEntity <|-- SalesOrder
-BaseEntity <|-- SalesOrderLine
-BaseEntity <|-- AccountingEntry
-BaseEntity <|-- DocumentRecord
-BaseEntity <|-- Reservation
-BaseEntity <|-- StockItem
-BaseEntity <|-- StockMovement
-BaseEntity <|-- PurchaseOrder
-BaseEntity <|-- PurchaseOrderLine
-BaseEntity <|-- JobOpening
-BaseEntity <|-- JobApplication
-
-SalesOrder "1" *-- "1..*" SalesOrderLine
-PurchaseOrder "1" *-- "1..*" PurchaseOrderLine
-JobOpening "1" <-- "0..*" JobApplication
-StockItem "1" <-- "0..*" StockMovement
-```
+![Diagramme de classes global](docs/diagrams/03-classes-global.png)
 
 **Relations fonctionnelles qui ne sont pas des relations ORM :**
 
@@ -392,103 +118,27 @@ StockItem "1" <-- "0..*" StockMovement
 
 ## 5. Diagrammes de classes par microservice
 
-Convention : flèche pleine = dépendance (injection, appel) ; flèche pointillée = DTO, événement ou appel distant ; `BaseEntity` n'est pas répétée. Les liens marqués **HTTP/Feign** traversent les frontières des services. Les sources détaillées sont dans [`docs/class-diagrams-microservices.md`](docs/class-diagrams-microservices.md).
+Convention : flèche pleine = dépendance (injection, appel) ; flèche pointillée = DTO, événement ou appel distant ; `BaseEntity` n'est pas répétée. Les liens marqués **HTTP/Feign** traversent les frontières des services. Chaque diagramme est une image PNG de `docs/diagrams/`, générée depuis sa source Mermaid (`docs/diagrams/src/*.mmd`). Les sources détaillées sont dans [`docs/class-diagrams-microservices.md`](docs/class-diagrams-microservices.md).
 
 ### 5.1 Auth — `auth-service` (8081, `auth_db`)
 
-```mermaid
-classDiagram
-  AuthController --> AuthService
-  AuthController ..> RegisterRequest
-  AuthController ..> LoginRequest
-  AuthService --> UserAccountRepository
-  AuthService --> AuthMapper
-  AuthService ..> PasswordEncoder
-  AuthService ..> JwtService
-  UserAccountRepository --> UserAccount
-  AuthMapper ..> AuthResponse
-  AuthService ..> UserRegisteredEvent : événement Spring local
-  BaseEntity <|-- UserAccount
-  class UserAccount { String email; String displayName; String passwordHash; UserRole role; boolean enabled }
-  class UserRegisteredEvent { Long userId; String email; String displayName }
-```
+![Diagramme de classes — auth-service](docs/diagrams/04-classes-auth.png)
 
 ### 5.2 Company — `company-service` (8082, `company_db`)
 
-```mermaid
-classDiagram
-  CompanyController --> CompanyService
-  CompanyController ..> CreateCompanyRequest
-  CompanyService --> CompanyRepository
-  CompanyService --> CompanyMapper
-  CompanyService --> CompanyPolicy
-  CompanyRepository --> Company
-  CompanyMapper ..> CompanyResponse
-  CompanyService ..> CompanyCreatedEvent : événement Spring local
-  BaseEntity <|-- Company
-  class Company { String name; String taxIdentifier; String industry; boolean active }
-  class CompanyCreatedEvent { Long companyId; String name; String taxIdentifier }
-```
+![Diagramme de classes — company-service](docs/diagrams/05-classes-company.png)
 
 ### 5.3 Employee — `employee-service` (8094, `employee_db`)
 
-```mermaid
-classDiagram
-  EmployeeController --> EmployeeService
-  EmployeeController ..> SaveEmployeeRequest
-  EmployeeController ..> UpdateEmployeeStatusRequest
-  EmployeeService --> EmployeeRepository
-  EmployeeService --> EmployeeMapper
-  EmployeeRepository --> Employee
-  EmployeeMapper ..> EmployeeResponse
-  BaseEntity <|-- Employee
-  class Employee { String employeeNumber; String firstName; String lastName; String email; String phone; String jobTitle; String departmentName; LocalDate hireDate; EmploymentStatus status }
-```
+![Diagramme de classes — employee-service](docs/diagrams/06-classes-employee.png)
 
 ### 5.4 Partner — `partner-service` (8098, `partner_db`)
 
-```mermaid
-classDiagram
-  PartnerController --> PartnerService
-  PartnerService --> PartnerRepository
-  PartnerService --> PartnerMapper
-  PartnerController ..> PartnerDto
-  PartnerMapper ..> PartnerDto
-  PartnerRepository --> Partner
-  BaseEntity <|-- Partner
-  class Partner { String name; String email; Integer state }
-```
+![Diagramme de classes — partner-service](docs/diagrams/07-classes-partner.png)
 
 ### 5.5 Sales — `sales-service` (8099, `invoice_db`)
 
-```mermaid
-classDiagram
-  SalesOrderController --> SalesOrderService
-  ProductController --> ProductService
-  ProductService --> ProductRepository
-  ProductService --> ProductMapper
-  ProductMapper ..> ProductDto
-  SalesOrderService --> SalesOrderRepository
-  SalesOrderService --> ResilientRemoteReads
-  ResilientRemoteReads --> PartnerClient
-  ResilientRemoteReads --> ProductClient
-  PartnerClient ..> PartnerDto
-  PartnerClient ..> PartnerService : HTTP/Feign via Eureka
-  ProductClient ..> ProductDto
-  ProductClient ..> SalesService : HTTP/Feign vers sales-service lui-même
-  SalesOrderService --> SalesNotificationOutbox
-  SalesNotificationOutbox ..> OrderConfirmedEvent
-  SalesOutboxPublisher ..> RabbitMQ : publie l'outbox
-  SalesOrderRepository --> SalesOrder
-  SalesOrder "1" *-- "1..*" SalesOrderLine
-  BaseEntity <|-- Product
-  BaseEntity <|-- SalesOrder
-  BaseEntity <|-- SalesOrderLine
-  class Product { String sku; String name; String description; BigDecimal price; Integer stockQuantity }
-  class SalesOrder { Long partnerId; String idempotencyKey; Instant orderDate; OrderStatus status; BigDecimal totalAmount }
-  class SalesOrderLine { Long productId; Integer quantity; BigDecimal unitPrice; BigDecimal subtotal }
-  class OrderConfirmedEvent { String eventId; String eventType; Long orderId; String customerEmail; String customerName; BigDecimal totalAmount; Instant occurredAt }
-```
+![Diagramme de classes — sales-service](docs/diagrams/08-classes-sales.png)
 
 Points clés :
 
@@ -498,144 +148,39 @@ Points clés :
 
 ### 5.6 Accounting — `accounting-service` (8085, `accounting_db`)
 
-```mermaid
-classDiagram
-  AccountingEntryController --> AccountingEntryService
-  AccountingEntryController ..> CreateAccountingEntryRequest
-  AccountingEntryService --> AccountingEntryRepository
-  AccountingEntryRepository --> AccountingEntry
-  AccountingEntryService ..> AccountingEntryResponse
-  AccountingEntryService ..> AccountingSummaryResponse
-  BaseEntity <|-- AccountingEntry
-  class AccountingEntry { AccountingEntryType type; String description; BigDecimal amount; String currency; Long partnerId; LocalDate entryDate }
-```
+![Diagramme de classes — accounting-service](docs/diagrams/09-classes-accounting.png)
 
 ### 5.7 Analytics — `analytics-service` (8100, sans base)
 
-```mermaid
-classDiagram
-  AnalyticsDashboardController --> AnalyticsDashboardService
-  AnalyticsDashboardController ..> OperationsDashboardResponse
-  AnalyticsDashboardService --> SalesDashboardClient
-  AnalyticsDashboardService --> AccountingClient
-  AnalyticsDashboardService --> InventoryClient
-  AnalyticsDashboardService ..> OperationsDashboardResponse
-  AnalyticsDashboardService ..> SalesMetrics
-  AnalyticsDashboardService ..> AccountingMetrics
-  AnalyticsDashboardService ..> StockItemMetric
-  SalesDashboardClient ..> SalesMetrics : HTTP/Feign via Eureka
-  AccountingClient ..> AccountingMetrics : HTTP/Feign via Eureka
-  InventoryClient ..> StockItemMetric : HTTP/Feign via Eureka
-  SalesDashboardClient ..> SalesService : GET /api/orders/dashboard
-  AccountingClient ..> AccountingService : GET /api/accounting/summary?currency=...
-  InventoryClient ..> InventoryService : GET /api/inventory/items/low-stock
-  class OperationsDashboardResponse { Instant generatedAt; String currency; SalesMetrics sales; AccountingMetrics accounting; InventoryMetrics inventory; Map sourceStatus }
-  class SalesMetrics { long totalOrders; long pendingOrders; long confirmedOrders; long cancelledOrders; BigDecimal totalAmount }
-  class AccountingMetrics { String currency; BigDecimal payments; BigDecimal expenses }
-  class StockItemMetric { Long id; String sku; String name; String unit; int quantityOnHand; int reorderLevel; boolean lowStock }
-```
+![Diagramme de classes — analytics-service](docs/diagrams/10-classes-analytics.png)
 
 `AnalyticsDashboardService` appelle les trois sources l'une après l'autre, capture chaque échec et renseigne `sourceStatus` (`AVAILABLE` / `UNAVAILABLE`) ; une source en panne n'efface pas les résultats des autres. Endpoint : `GET /api/analytics/dashboard?currency=USD`.
 
 ### 5.8 Document AI — `document-ai-service` (8086, `document_db`)
 
-```mermaid
-classDiagram
-  DocumentController --> DocumentService
-  DocumentController ..> CreateDocumentRequest
-  DocumentController ..> CompleteDocumentRequest
-  DocumentService --> DocumentRepository
-  DocumentRepository --> DocumentRecord
-  DocumentService ..> DocumentResponse
-  BaseEntity <|-- DocumentRecord
-  class DocumentRecord { String originalFileName; String contentType; String storageReference; DocumentStatus status; String extractedText }
-```
+![Diagramme de classes — document-ai-service](docs/diagrams/11-classes-document-ai.png)
 
 Le service enregistre le document et suit ses états (`RECEIVED`, `PROCESSING`, `PROCESSED`, `FAILED`) ; aucun moteur OCR/IA n'est branché à ce jour.
 
 ### 5.9 Reservation — `reservation-service` (8097, `reservation_db`)
 
-```mermaid
-classDiagram
-  ReservationController --> ReservationService
-  ReservationController ..> CreateReservationRequest
-  ReservationService --> ReservationRepository
-  ReservationRepository --> Reservation
-  ReservationService ..> ReservationResponse
-  ReservationService ..> ReservationCreatedEvent : événement Spring local
-  BaseEntity <|-- Reservation
-  class Reservation { String resourceCode; Long partnerId; Instant startsAt; Instant endsAt; String notes; ReservationStatus status }
-```
+![Diagramme de classes — reservation-service](docs/diagrams/12-classes-reservation.png)
 
 ### 5.10 Inventory — `inventory-service` (8096, `inventory_db`)
 
-```mermaid
-classDiagram
-  InventoryController --> InventoryService
-  InventoryService --> StockItemRepository
-  InventoryService --> StockMovementRepository
-  InventoryService --> InventoryMapper
-  InventoryMapper ..> StockItemResponse
-  InventoryMapper ..> StockMovementResponse
-  StockItemRepository --> StockItem
-  StockMovementRepository --> StockMovement
-  StockItem "1" *-- "0..*" StockMovement
-  BaseEntity <|-- StockItem
-  BaseEntity <|-- StockMovement
-  class StockItem { String sku; String name; String unit; int quantityOnHand; int reorderLevel }
-  class StockMovement { StockMovementType type; int quantityChange; String reference }
-```
+![Diagramme de classes — inventory-service](docs/diagrams/13-classes-inventory.png)
 
 ### 5.11 Procurement — `procurement-service` (8095, `procurement_db`)
 
-```mermaid
-classDiagram
-  ProcurementController --> ProcurementService
-  ProcurementService --> PurchaseOrderRepository
-  ProcurementService --> PurchaseOrderMapper
-  ProcurementService --> PartnerClient
-  PartnerClient ..> PartnerDto
-  PartnerClient ..> PartnerService : HTTP/Feign via Eureka
-  ProcurementService ..> PurchaseOrderDetailsResponse : consultation enrichie
-  PurchaseOrderRepository --> PurchaseOrder
-  PurchaseOrder "1" *-- "1..*" PurchaseOrderLine
-  BaseEntity <|-- PurchaseOrder
-  BaseEntity <|-- PurchaseOrderLine
-  class PurchaseOrder { Long supplierPartnerId; String currency; LocalDate expectedDeliveryDate; BigDecimal totalAmount; PurchaseOrderStatus status }
-  class PurchaseOrderLine { String productSku; String description; int quantity; BigDecimal unitPrice; BigDecimal lineTotal }
-  class PartnerDto { Long id; String name; String email; Integer state }
-```
+![Diagramme de classes — procurement-service](docs/diagrams/14-classes-procurement.png)
 
 ### 5.12 Recruitment — `recruitment-service` (8093, `recruitment_db`)
 
-```mermaid
-classDiagram
-  RecruitmentController --> RecruitmentService
-  RecruitmentService --> JobOpeningRepository
-  RecruitmentService --> JobApplicationRepository
-  RecruitmentService --> RecruitmentMapper
-  RecruitmentMapper ..> JobOpeningResponse
-  RecruitmentMapper ..> JobApplicationResponse
-  JobOpeningRepository --> JobOpening
-  JobApplicationRepository --> JobApplication
-  JobOpening "1" *-- "0..*" JobApplication
-  BaseEntity <|-- JobOpening
-  BaseEntity <|-- JobApplication
-  class JobOpening { String title; String departmentName; String description; String location; EmploymentType employmentType; JobStatus status }
-  class JobApplication { String candidateName; String candidateEmail; String resumeReference; ApplicationStatus status }
-```
+![Diagramme de classes — recruitment-service](docs/diagrams/15-classes-recruitment.png)
 
 ### 5.13 Notification — `notification-service` (8087, sans base)
 
-```mermaid
-classDiagram
-  RabbitMQ ..> NotificationConsumer : OrderConfirmedEvent
-  NotificationConsumer --> NotificationEmailService
-  NotificationConsumer --> NotificationRabbitTopology
-  NotificationEmailService ..> SMTP
-  NotificationHealthController --> NotificationEmailService
-  class OrderConfirmedEvent { String eventId; String eventType; Long orderId; String customerEmail; String customerName; BigDecimal totalAmount; Instant occurredAt }
-```
+![Diagramme de classes — notification-service](docs/diagrams/16-classes-notification.png)
 
 ---
 
@@ -747,40 +292,7 @@ Eureka et Config Server sont des applications Spring distinctes et ne sont pas d
 
 ## 9. Flux asynchrone : confirmation de commande
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Client as Client / Postman
-    participant GW as api-gateway (8080)
-    participant S as sales-service (8099)
-    participant DB as invoice_db
-    participant P as SalesOutboxPublisher
-    participant MQ as RabbitMQ
-    participant N as notification-service (8087)
-    participant MP as Mailpit (SMTP 1025)
-
-    Client->>GW: POST /api/orders/{id}/confirm
-    GW->>S: lb://sales-service
-    S->>DB: UPDATE sales_orders (status = CONFIRMED)
-    S->>DB: INSERT sales_notification_outbox (même transaction)
-    DB-->>S: COMMIT
-    S-->>GW: 200 OK (id, status, totalAmount, notificationStatus = ACCEPTED)
-    GW-->>Client: 200 OK
-
-    loop Toutes les 2 s (outbox-poll-ms)
-        P->>DB: SELECT ... WHERE status = 'PENDING' FOR UPDATE SKIP LOCKED
-        P->>MQ: publish OrderConfirmedEvent (order.confirmed, persistent)
-        MQ-->>P: publisher confirm (ack)
-        P->>DB: UPDATE outbox SET status = 'PUBLISHED'
-    end
-
-    MQ->>N: OrderConfirmedEvent (smarterp.notifications.queue)
-    N->>N: NotificationEmailService.sendOrderConfirmed(event)
-    N->>MP: SMTP e-mail de confirmation
-    MP-->>N: 250 OK
-    N->>MQ: ack après succès SMTP
-    Note over MQ,N: 3 tentatives puis rejet vers la DLQ<br/>smarterp.notifications.dlq
-```
+![Flux asynchrone de confirmation de commande](docs/diagrams/17-sequence-confirmation.png)
 
 **Topologie RabbitMQ** (déclarée par le producteur et le consommateur) :
 
@@ -895,7 +407,7 @@ Grille de contrôle (1ʳᵉ évaluation) : **10 points, 1 point par élément**,
 
 | Jalon | Livrable attendu | Réalisé dans le dépôt | Preuve à fournir / comment vérifier |
 | --- | --- | --- | --- |
-| **V0 — Conception & documentation** | Schéma d'architecture globale, diagramme de classes par microservice expliquant la gestion des références distantes, `README.md` exhaustif (prérequis, schéma, instructions). | Architecture globale (section 1), diagrammes de classes par service (section 5), diagramme global (section 4), gestion des références distantes (section 6), prérequis/démarrage/BDD (sections 7 à 11). | Vérifier le rendu des diagrammes Mermaid sur GitHub et présenter les références externes de la section 6. |
+| **V0 — Conception & documentation** | Schéma d'architecture globale, diagramme de classes par microservice expliquant la gestion des références distantes, `README.md` exhaustif (prérequis, schéma, instructions). | Architecture globale (section 1), diagrammes de classes par service (section 5), diagramme global (section 4), gestion des références distantes (section 6), prérequis/démarrage/BDD (sections 7 à 11). | Vérifier le rendu des images de `docs/diagrams/` (PNG générés depuis `docs/diagrams/src/`) et présenter les références externes de la section 6. |
 | **V1 — Architecture en couches, isolation des bases, validation/mapping DTO** | Couches `Entity → Repository → Service → Controller`, `Database per Service`, validation et mapping DTO des requêtes entrantes. | Couches présentes dans les 13 services ; 11 bases logiques séparées avec Flyway ; DTO validés (`@Valid`, Bean Validation) ; mappers dans partner, sales, company, employee, inventory, procurement, recruitment ; `BaseEntity` partagée. | Exécuter `mvnw clean verify` ; ouvrir `infra/postgres/init.sql` et les migrations ; montrer un `@Valid` et une réponse 400. |
 | **V1 — CRUD autonomes validés par Postman** | Opérations CRUD pleinement opérationnelles, validées uniquement au moyen d'une collection Postman structurée et pré-enregistrée (scénarios de test sauvegardés). | Collection `SmartERP-All-Services` + environnement local + assertions ; collections Jalon 5 et Jalon 6. | Lancer les services, exécuter la collection, capturer l'onglet **Test Results** vert. |
 | **V2 — Service Discovery** | Enregistrement dynamique et effectif de toutes les instances dans Eureka Server, nommage cohérent, statut `UP`. | `discovery-server` (`@EnableEurekaServer`) ; chaque service déclare `spring.application.name` et `eureka.client.service-url`. | Capture de `http://localhost:8761` avec toutes les instances `UP` + logs d'enregistrement. |
@@ -935,6 +447,8 @@ Grille de contrôle (1ʳᵉ évaluation) : **10 points, 1 point par élément**,
 
 | Document | Contenu |
 | --- | --- |
+| [`docs/diagrams/`](docs/diagrams) | Images PNG des 17 diagrammes du README (architecture, cas d'utilisation, classes global et par service, séquence). |
+| [`docs/diagrams/src/`](docs/diagrams/src) | Sources Mermaid (`*.mmd`) des diagrammes, pour régénération. |
 | [`docs/architecture-technologies.md`](docs/architecture-technologies.md) | Vue technologique et flux de communication détaillés. |
 | [`docs/class-diagrams-microservices.md`](docs/class-diagrams-microservices.md) | Diagrammes de classes par microservice et tableau des références externes. |
 | [`docs/conception-smart-erp.md`](docs/conception-smart-erp.md) | Conception fonctionnelle : acteurs, cas d'utilisation, activité, contrat d'analytics, cible IA documentaire. |

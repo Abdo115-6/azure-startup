@@ -1,0 +1,57 @@
+flowchart LR
+  SalesManager[Sales Manager]
+  HRManager[HR Manager]
+  PartnerSupplier[Partner / Supplier]
+  Administrator[Administrator]
+  Accountant[Accountant]
+  ProcurementManager[Procurement Manager]
+  Candidate[Candidate]
+  EmployeeActor[Employee]
+
+  UCProducts([Manage Products])
+  UCSalesOrders([Manage Sales Orders])
+  UCConfirm([Confirm Sales Order])
+  UCNotifications([Send Order Notifications])
+  UCEmployees([Manage Employees])
+  UCRecruitment([Manage Recruitment])
+  UCPartners([Manage Partners])
+  UCUsers([Manage Users])
+  UCCompanies([Manage Companies])
+  UCAuth([Authenticate])
+  UCAccounting([Manage Accounting Entries])
+  UCPurchaseOrders([Manage Purchase Orders])
+  UCInventory([Manage Inventory])
+  UCStockMovements([Track Stock Movements])
+  UCApply([Submit Job Application])
+  UCReservations([Manage Reservations])
+  UCUpload([Upload Documents])
+  UCDocumentStatus([Track Document Status])
+
+  SalesManager --> UCProducts
+  SalesManager --> UCSalesOrders
+  SalesManager --> UCConfirm
+  HRManager --> UCEmployees
+  HRManager --> UCRecruitment
+  PartnerSupplier --> UCPartners
+  Administrator --> UCUsers
+  Administrator --> UCCompanies
+  Administrator --> UCPartners
+  Accountant --> UCAccounting
+  ProcurementManager --> UCPurchaseOrders
+  ProcurementManager --> UCInventory
+  Candidate --> UCApply
+  EmployeeActor --> UCReservations
+  EmployeeActor --> UCUpload
+  EmployeeActor --> UCDocumentStatus
+
+  SalesManager --> UCAuth
+  HRManager --> UCAuth
+  PartnerSupplier --> UCAuth
+  Administrator --> UCAuth
+  Accountant --> UCAuth
+  ProcurementManager --> UCAuth
+  Candidate --> UCAuth
+  EmployeeActor --> UCAuth
+
+  UCConfirm -. include .-> UCNotifications
+  UCInventory -. include .-> UCStockMovements

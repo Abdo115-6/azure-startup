@@ -1,0 +1,71 @@
+flowchart TB
+    client["Client HTTP / Postman / Frontend"] -->|"HTTP :8080"| gateway["api-gateway<br/>Spring Cloud Gateway :8080"]
+
+    subgraph platform["Services de plateforme"]
+        eureka["discovery-server<br/>Eureka :8761"]
+        config["config-server<br/>Spring Cloud Config :8888"]
+        repo["backend/config-repo<br/>configuration native"]
+        config -->|"lit les fichiers YAML"| repo
+    end
+
+    subgraph business["Microservices métier"]
+        auth["auth-service :8081"]
+        company["company-service :8082"]
+        accounting["accounting-service :8085"]
+        documentai["document-ai-service :8086"]
+        notification["notification-service :8087"]
+        recruitment["recruitment-service :8093"]
+        employee["employee-service :8094"]
+        procurement["procurement-service :8095"]
+        inventory["inventory-service :8096"]
+        reservation["reservation-service :8097"]
+        partner["partner-service :8098"]
+        sales["sales-service :8099"]
+        analytics["analytics-service :8100"]
+    end
+
+    gateway -->|"HTTP lb://service-name"| business
+    gateway -.->|"découverte"| eureka
+    business -.->|"enregistrement"| eureka
+    config -.->|"configuration au démarrage"| gateway
+    config -.->|"configuration au démarrage"| business
+
+    sales -->|"OpenFeign : PartnerClient"| partner
+    procurement -->|"OpenFeign : PartnerClient"| partner
+    sales -.->|"OpenFeign : ProductClient (appel interne)"| sales
+    analytics -->|"OpenFeign : KPI ventes"| sales
+    analytics -->|"OpenFeign : résumé comptable"| accounting
+    analytics -->|"OpenFeign : articles en stock faible"| inventory
+
+    sales -->|"Outbox transactionnelle"| mq[("RabbitMQ :5672<br/>exchange / queue durable / DLQ")]
+    mq -->|"OrderConfirmedEvent"| notification
+    notification -->|"SMTP :1025"| mailpit["Mailpit<br/>SMTP :1025 · UI :8025"]
+
+    subgraph data["PostgreSQL :5433 — une base logique par service"]
+        db_auth[("auth_db")]
+        db_company[("company_db")]
+        db_employee[("employee_db")]
+        db_recruitment[("recruitment_db")]
+        db_procurement[("procurement_db")]
+        db_inventory[("inventory_db")]
+        db_reservation[("reservation_db")]
+        db_partner[("partner_db")]
+        db_sales[("invoice_db")]
+        db_accounting[("accounting_db")]
+        db_document[("document_db")]
+    end
+
+    auth --> db_auth
+    company --> db_company
+    employee --> db_employee
+    recruitment --> db_recruitment
+    procurement --> db_procurement
+    inventory --> db_inventory
+    reservation --> db_reservation
+    partner --> db_partner
+    sales --> db_sales
+    accounting --> db_accounting
+    documentai --> db_document
+
+    kafka["Kafka :9092 · Kafka UI :8090<br/>présent dans Docker Compose, non utilisé par le flux applicatif"]
+    style kafka stroke-dasharray: 5 5

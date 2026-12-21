@@ -1,0 +1,15 @@
+classDiagram
+  ProcurementController --> ProcurementService
+  ProcurementService --> PurchaseOrderRepository
+  ProcurementService --> PurchaseOrderMapper
+  ProcurementService --> PartnerClient
+  PartnerClient ..> PartnerDto
+  PartnerClient ..> PartnerService : HTTP/Feign via Eureka
+  ProcurementService ..> PurchaseOrderDetailsResponse : consultation enrichie
+  PurchaseOrderRepository --> PurchaseOrder
+  PurchaseOrder "1" *-- "1..*" PurchaseOrderLine
+  BaseEntity <|-- PurchaseOrder
+  BaseEntity <|-- PurchaseOrderLine
+  class PurchaseOrder { Long supplierPartnerId; String currency; LocalDate expectedDeliveryDate; BigDecimal totalAmount; PurchaseOrderStatus status }
+  class PurchaseOrderLine { String productSku; String description; int quantity; BigDecimal unitPrice; BigDecimal lineTotal }
+  class PartnerDto { Long id; String name; String email; Integer state }

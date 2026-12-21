@@ -1,0 +1,26 @@
+classDiagram
+  SalesOrderController --> SalesOrderService
+  ProductController --> ProductService
+  ProductService --> ProductRepository
+  ProductService --> ProductMapper
+  ProductMapper ..> ProductDto
+  SalesOrderService --> SalesOrderRepository
+  SalesOrderService --> ResilientRemoteReads
+  ResilientRemoteReads --> PartnerClient
+  ResilientRemoteReads --> ProductClient
+  PartnerClient ..> PartnerDto
+  PartnerClient ..> PartnerService : HTTP/Feign via Eureka
+  ProductClient ..> ProductDto
+  ProductClient ..> SalesService : HTTP/Feign vers sales-service lui-même
+  SalesOrderService --> SalesNotificationOutbox
+  SalesNotificationOutbox ..> OrderConfirmedEvent
+  SalesOutboxPublisher ..> RabbitMQ : publie l'outbox
+  SalesOrderRepository --> SalesOrder
+  SalesOrder "1" *-- "1..*" SalesOrderLine
+  BaseEntity <|-- Product
+  BaseEntity <|-- SalesOrder
+  BaseEntity <|-- SalesOrderLine
+  class Product { String sku; String name; String description; BigDecimal price; Integer stockQuantity }
+  class SalesOrder { Long partnerId; String idempotencyKey; Instant orderDate; OrderStatus status; BigDecimal totalAmount }
+  class SalesOrderLine { Long productId; Integer quantity; BigDecimal unitPrice; BigDecimal subtotal }
+  class OrderConfirmedEvent { String eventId; String eventType; Long orderId; String customerEmail; String customerName; BigDecimal totalAmount; Instant occurredAt }

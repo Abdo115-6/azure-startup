@@ -1,0 +1,14 @@
+classDiagram
+  RecruitmentController --> RecruitmentService
+  RecruitmentService --> JobOpeningRepository
+  RecruitmentService --> JobApplicationRepository
+  RecruitmentService --> RecruitmentMapper
+  RecruitmentMapper ..> JobOpeningResponse
+  RecruitmentMapper ..> JobApplicationResponse
+  JobOpeningRepository --> JobOpening
+  JobApplicationRepository --> JobApplication
+  JobOpening "1" *-- "0..*" JobApplication
+  BaseEntity <|-- JobOpening
+  BaseEntity <|-- JobApplication
+  class JobOpening { String title; String departmentName; String description; String location; EmploymentType employmentType; JobStatus status }
+  class JobApplication { String candidateName; String candidateEmail; String resumeReference; ApplicationStatus status }

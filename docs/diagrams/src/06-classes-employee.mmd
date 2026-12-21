@@ -1,0 +1,10 @@
+classDiagram
+  EmployeeController --> EmployeeService
+  EmployeeController ..> SaveEmployeeRequest
+  EmployeeController ..> UpdateEmployeeStatusRequest
+  EmployeeService --> EmployeeRepository
+  EmployeeService --> EmployeeMapper
+  EmployeeRepository --> Employee
+  EmployeeMapper ..> EmployeeResponse
+  BaseEntity <|-- Employee
+  class Employee { String employeeNumber; String firstName; String lastName; String email; String phone; String jobTitle; String departmentName; LocalDate hireDate; EmploymentStatus status }

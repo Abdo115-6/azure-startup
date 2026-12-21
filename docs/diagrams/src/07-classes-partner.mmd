@@ -1,0 +1,9 @@
+classDiagram
+  PartnerController --> PartnerService
+  PartnerService --> PartnerRepository
+  PartnerService --> PartnerMapper
+  PartnerController ..> PartnerDto
+  PartnerMapper ..> PartnerDto
+  PartnerRepository --> Partner
+  BaseEntity <|-- Partner
+  class Partner { String name; String email; Integer state }

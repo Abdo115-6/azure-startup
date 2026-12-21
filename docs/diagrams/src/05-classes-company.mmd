@@ -1,0 +1,12 @@
+classDiagram
+  CompanyController --> CompanyService
+  CompanyController ..> CreateCompanyRequest
+  CompanyService --> CompanyRepository
+  CompanyService --> CompanyMapper
+  CompanyService --> CompanyPolicy
+  CompanyRepository --> Company
+  CompanyMapper ..> CompanyResponse
+  CompanyService ..> CompanyCreatedEvent : événement Spring local
+  BaseEntity <|-- Company
+  class Company { String name; String taxIdentifier; String industry; boolean active }
+  class CompanyCreatedEvent { Long companyId; String name; String taxIdentifier }
