@@ -1,0 +1,2 @@
+# Notification consumer: SMTP and RabbitMQ are configured in local application.yml.
+# Environment variables RABBITMQ_*, SMTP_* override the development defaults.

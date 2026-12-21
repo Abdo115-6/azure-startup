@@ -1,0 +1,1054 @@
+{
+  "info": {
+    "name": "SmartERP - Tous les services | Smoke workflow",
+    "description": "Parcours API ordonné via la Gateway. Exécuter avec les services et l'infrastructure démarrés; les réponses attendues doivent encore être validées dans l'environnement local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "mailpitUrl", "value": "http://localhost:8025" }
+  ],
+  "item": [
+    {
+      "name": "01 - Authentification",
+      "item": [
+        {
+          "name": "Inscrire un utilisateur",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('authEmail', 'postman-' + pm.variables.replaceIn('{{$guid}}') + '@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('authEmail', body.email);",
+                  "pm.collectionVariables.set('authPassword', 'SmartERP-Postman-2026!');",
+                  "pm.test('JWT retourné', () => pm.expect(body.accessToken).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authEmail}}\",\n  \"displayName\": \"Postman User\",\n  \"password\": \"SmartERP-Postman-2026!\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Se connecter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Token de connexion', () => pm.expect(pm.response.json().accessToken).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{authEmail}}\",\n  \"password\": \"{{authPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Partenaires et sociétés",
+      "item": [
+        {
+          "name": "Créer un partenaire fournisseur actif",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('partnerEmail', 'supplier-' + pm.variables.replaceIn('{{$guid}}') + '@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('supplierPartnerId', body.id);",
+                  "pm.collectionVariables.set('salesPartnerId', body.id);",
+                  "pm.test('Partenaire actif créé', () => pm.expect(body.state).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Supplier\",\n  \"email\": \"{{partnerEmail}}\",\n  \"state\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/partners"
+          }
+        },
+        {
+          "name": "Consulter le partenaire créé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('ID du fournisseur', () => pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get('supplierPartnerId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/partners/{{supplierPartnerId}}"
+          }
+        },
+        {
+          "name": "Mettre à jour le partenaire",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Nom mis à jour', () => pm.expect(pm.response.json().name).to.eql('Postman Supplier Updated'));",
+                  "pm.test('Toujours actif', () => pm.expect(pm.response.json().state).to.eql(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Supplier Updated\",\n  \"email\": \"{{partnerEmail}}\",\n  \"state\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/partners/{{supplierPartnerId}}"
+          }
+        },
+        {
+          "name": "Créer une société",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('taxIdentifier', 'PM-' + pm.variables.replaceIn('{{$guid}}')); "
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('companyId', pm.response.json().id);",
+                  "pm.test('Tax ID retourné', () => pm.expect(pm.response.json().taxIdentifier).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Company\",\n  \"taxIdentifier\": \"{{taxIdentifier}}\",\n  \"industry\": \"Testing\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/company"
+          }
+        },
+        {
+          "name": "Consulter la société",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Société persistée', () => pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get('companyId'))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/company/{{companyId}}"
+          }
+        },
+        {
+          "name": "Mettre à jour la société",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Nom mis à jour', () => pm.expect(pm.response.json().name).to.eql('Postman Test Company Updated'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Test Company Updated\",\n  \"taxIdentifier\": \"{{taxIdentifier}}\",\n  \"industry\": \"Testing\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/company/{{companyId}}"
+          }
+        },
+        {
+          "name": "Supprimer la société",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/company/{{companyId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Employés et recrutement",
+      "item": [
+        {
+          "name": "Créer un employé",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('employeeNumber', 'EMP-' + pm.variables.replaceIn('{{$guid}}'));",
+                  "pm.collectionVariables.set('employeeEmail', 'employee-' + pm.variables.replaceIn('{{$guid}}') + '@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('employeeId', pm.response.json().id);",
+                  "pm.test('Statut actif', () => pm.expect(pm.response.json().status).to.eql('ACTIVE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeNumber\": \"{{employeeNumber}}\",\n  \"firstName\": \"Alex\",\n  \"lastName\": \"Postman\",\n  \"email\": \"{{employeeEmail}}\",\n  \"phone\": \"+33100000000\",\n  \"jobTitle\": \"Analyst\",\n  \"departmentName\": \"Operations\",\n  \"hireDate\": \"2024-01-15\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/employees"
+          }
+        },
+        {
+          "name": "Mettre à jour le dossier employé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Poste mis à jour', () => pm.expect(pm.response.json().jobTitle).to.eql('Senior Analyst'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeNumber\": \"{{employeeNumber}}\",\n  \"firstName\": \"Alex\",\n  \"lastName\": \"Postman\",\n  \"email\": \"{{employeeEmail}}\",\n  \"phone\": \"+33100000000\",\n  \"jobTitle\": \"Senior Analyst\",\n  \"departmentName\": \"Operations\",\n  \"hireDate\": \"2024-01-15\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/employees/{{employeeId}}"
+          }
+        },
+        {
+          "name": "Mettre l'employé en congé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut ON_LEAVE', () => pm.expect(pm.response.json().status).to.eql('ON_LEAVE'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ON_LEAVE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/employees/{{employeeId}}/status"
+          }
+        },
+        {
+          "name": "Créer une offre d'emploi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('jobId', pm.response.json().id);",
+                  "pm.test('Offre ouverte', () => pm.expect(pm.response.json().status).to.eql('OPEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"ERP Analyst\",\n  \"departmentName\": \"Operations\",\n  \"description\": \"Postman smoke-test position\",\n  \"location\": \"Remote\",\n  \"employmentType\": \"FULL_TIME\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recruitment/jobs"
+          }
+        },
+        {
+          "name": "Soumettre une candidature",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('candidateEmail', 'candidate-' + pm.variables.replaceIn('{{$guid}}') + '@example.test');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('applicationId', pm.response.json().id);",
+                  "pm.test('Candidature reçue', () => pm.expect(pm.response.json().status).to.eql('APPLIED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"candidateName\": \"Casey Candidate\",\n  \"candidateEmail\": \"{{candidateEmail}}\",\n  \"resumeReference\": \"postman://resume/casey\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recruitment/jobs/{{jobId}}/applications"
+          }
+        },
+        {
+          "name": "Faire passer la candidature au screening",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut SCREENING', () => pm.expect(pm.response.json().status).to.eql('SCREENING'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SCREENING\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recruitment/applications/{{applicationId}}/status"
+          }
+        },
+        {
+          "name": "Fermer l'offre après réception de la candidature",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Offre fermée', () => pm.expect(pm.response.json().status).to.eql('CLOSED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CLOSED\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/recruitment/jobs/{{jobId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Stocks et achats",
+      "item": [
+        {
+          "name": "Créer un article de stock",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('stockSku', 'POSTMAN-' + pm.variables.replaceIn('{{$guid}}')); "
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Stock initial nul', () => pm.expect(pm.response.json().quantityOnHand).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sku\": \"{{stockSku}}\",\n  \"name\": \"Postman Stock Item\",\n  \"unit\": \"unit\",\n  \"reorderLevel\": 5\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/inventory/items"
+          }
+        },
+        {
+          "name": "Réceptionner du stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Réception de 10', () => pm.expect(pm.response.json().quantityChange).to.eql(10));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"RECEIPT\",\n  \"quantity\": 10,\n  \"reference\": \"POSTMAN-RECEIPT\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/inventory/items/{{stockSku}}/movements"
+          }
+        },
+        {
+          "name": "Sortir du stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Sortie enregistrée', () => pm.expect(pm.response.json().quantityChange).to.eql(-2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"ISSUE\",\n  \"quantity\": 2,\n  \"reference\": \"POSTMAN-ISSUE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/inventory/items/{{stockSku}}/movements"
+          }
+        },
+        {
+          "name": "Consulter l'historique des mouvements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Deux mouvements enregistrés', () => pm.expect(pm.response.json().length).to.be.at.least(2));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/inventory/items/{{stockSku}}/movements"
+          }
+        },
+        {
+          "name": "Créer une commande d'achat et vérifier le fournisseur enrichi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('purchaseOrderId', pm.response.json().id);",
+                  "pm.test('Total calculé', () => pm.expect(pm.response.json().totalAmount).to.eql(25));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierPartnerId\": {{supplierPartnerId}},\n  \"currency\": \"USD\",\n  \"expectedDeliveryDate\": \"2099-01-01\",\n  \"lines\": [{\n    \"productSku\": \"{{stockSku}}\",\n    \"description\": \"Postman stock replenishment\",\n    \"quantity\": 5,\n    \"unitPrice\": 5.00\n  }]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/procurement/orders"
+          }
+        },
+        {
+          "name": "Détail enrichi avec le partenaire fournisseur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Fournisseur agrégé', () => pm.expect(body.supplier.id).to.eql(Number(pm.collectionVariables.get('supplierPartnerId'))));",
+                  "pm.test('Nom fournisseur présent', () => pm.expect(body.supplier.name).to.be.a('string').and.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/procurement/orders/{{purchaseOrderId}}/details"
+          }
+        },
+        {
+          "name": "Placer la commande",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut ORDERED', () => pm.expect(pm.response.json().status).to.eql('ORDERED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/procurement/orders/{{purchaseOrderId}}/place"
+          }
+        },
+        {
+          "name": "Réceptionner la commande",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut RECEIVED', () => pm.expect(pm.response.json().status).to.eql('RECEIVED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/procurement/orders/{{purchaseOrderId}}/receive"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Comptabilité, documents et réservations",
+      "item": [
+        {
+          "name": "Créer une écriture comptable",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Montant conservé', () => pm.expect(Number(pm.response.json().amount)).to.eql(125.50));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PAYMENT\",\n  \"description\": \"Postman smoke payment\",\n  \"amount\": 125.50,\n  \"currency\": \"USD\",\n  \"entryDate\": \"2026-01-15\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/accounting/entries"
+          }
+        },
+        {
+          "name": "Lire le résumé comptable USD",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Devise USD', () => pm.expect(pm.response.json().currency).to.eql('USD'));",
+                  "pm.test('Paiements calculés', () => pm.expect(Number(pm.response.json().payments)).to.be.at.least(125.5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/accounting/summary?currency=USD"
+          }
+        },
+        {
+          "name": "Créer et traiter un document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('documentId', pm.response.json().id);",
+                  "pm.test('Document reçu', () => pm.expect(pm.response.json().status).to.eql('RECEIVED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"originalFileName\": \"postman-invoice.pdf\",\n  \"contentType\": \"application/pdf\",\n  \"storageReference\": \"postman://documents/invoice.pdf\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/documents"
+          }
+        },
+        {
+          "name": "Démarrer le traitement du document",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Document en traitement', () => pm.expect(pm.response.json().status).to.eql('PROCESSING'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/documents/{{documentId}}/processing"
+          }
+        },
+        {
+          "name": "Enregistrer le texte extrait",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Document traité', () => pm.expect(pm.response.json().status).to.eql('PROCESSED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extractedText\": \"Postman extracted invoice text\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/documents/{{documentId}}/result"
+          }
+        },
+        {
+          "name": "Créer puis annuler une réservation",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const start = new Date(Date.now() + 3600000);",
+                  "const end = new Date(start.getTime() + 3600000);",
+                  "pm.collectionVariables.set('reservationStart', start.toISOString());",
+                  "pm.collectionVariables.set('reservationEnd', end.toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('reservationId', pm.response.json().id);",
+                  "pm.test('Réservation créée', () => pm.expect(pm.response.json().status).to.eql('RESERVED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resourceCode\": \"MEETING-ROOM-POSTMAN\",\n  \"partnerId\": {{supplierPartnerId}},\n  \"startsAt\": \"{{reservationStart}}\",\n  \"endsAt\": \"{{reservationEnd}}\",\n  \"notes\": \"Postman smoke reservation\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/reservations"
+          }
+        },
+        {
+          "name": "Annuler la réservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Réservation annulée', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/reservations/{{reservationId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Ventes et notifications",
+      "item": [
+        {
+          "name": "Créer un produit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('productSku', 'PM-' + pm.variables.replaceIn('{{$guid}}')); "
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('productId', pm.response.json().id);",
+                  "pm.test('SKU retourné', () => pm.expect(pm.response.json().sku).to.eql(pm.collectionVariables.get('productSku')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Product\",\n  \"description\": \"Smoke-test product\",\n  \"sku\": \"{{productSku}}\",\n  \"price\": 29.99,\n  \"stockQuantity\": 20\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/sales/products"
+          }
+        },
+        {
+          "name": "Mettre à jour le produit",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Description mise à jour', () => pm.expect(pm.response.json().description).to.eql('Updated by Postman'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Postman Product\",\n  \"description\": \"Updated by Postman\",\n  \"sku\": \"{{productSku}}\",\n  \"price\": 29.99,\n  \"stockQuantity\": 20\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/sales/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Créer une commande idempotente",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('orderKey', pm.variables.replaceIn('{{$guid}}')); "
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('orderId', body.id);",
+                  "pm.test('Commande en attente', () => pm.expect(body.status).to.eql('PENDING'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "idempotencyKey", "value": "{{orderKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"partnerId\": {{salesPartnerId}},\n  \"lines\": [{\n    \"productId\": {{productId}},\n    \"quantity\": 1\n  }]\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/api/orders/new"
+          }
+        },
+        {
+          "name": "Confirmer la commande",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Commande confirmée', () => pm.expect(pm.response.json().status).to.eql('CONFIRMED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/confirm"
+          }
+        },
+        {
+          "name": "Vérifier la réception email dans Mailpit (après quelques secondes)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{mailpitUrl}}/api/v1/messages"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Mailpit accessible', () => pm.response.to.have.status(200));",
+                  "const messages = pm.response.json().messages || [];",
+                  "pm.test('Mailpit contient des messages; confirmer le sujet de la commande dans la réponse', () => pm.expect(messages.length).to.be.greaterThan(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Vérifier le service notification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Service UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/notifications/ping"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Nettoyage (à exécuter en dernier)",
+      "item": [
+        {
+          "name": "Supprimer le produit de test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sales/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Supprimer le partenaire de test",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/partners/{{supplierPartnerId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

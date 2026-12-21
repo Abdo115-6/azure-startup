@@ -1,0 +1,30 @@
+server:
+  port: ${PORT:8098}
+
+spring:
+  application:
+    name: partner-service
+  config:
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888}
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/partner_db
+    username: ${DB_USERNAME:smarterp}
+    password: ${DB_PASSWORD:smarterp}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:3}
+      minimum-idle: ${DB_POOL_MIN_IDLE:1}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

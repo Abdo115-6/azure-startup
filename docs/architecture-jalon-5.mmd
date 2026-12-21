@@ -1,0 +1,27 @@
+flowchart LR
+    U["Client Postman / Frontend"] -->|"HTTP :8080"| G["API Gateway :8080"]
+    G -->|"HTTP /api/orders"| S["sales-service :8084"]
+    G -->|"HTTP /api/partners"| P["partner-service :8083"]
+    G -->|"HTTP /api/notifications/ping"| N["notification-service :8087"]
+    G -->|"HTTP"| O["Autres services :8081, :8082, :8085, :8086"]
+    S -->|"OpenFeign HTTP :8083"| P
+    S -->|"JDBC :5432 / invoice_db"| DB[("PostgreSQL :5432")]
+    P -->|"JDBC :5432 / partner_db"| DB
+    S -->|"Commit commande + outbox"| OB[("Table sales_notification_outbox")]
+    OB -->|"Poll après commit, JSON AMQP :5672"| X["RabbitMQ exchange :5672"]
+    X -->|"order.confirmed"| Q[("Queue durable notifications")]
+    Q -->|"Consumer ack après SMTP :5672"| N
+    Q -->|"Échecs après 3 essais"| DLQ[("Queue DLQ durable")]
+    N -->|"SMTP :1025"| M["Mailpit SMTP :1025"]
+    M -->|"UI / API :8025"| UI["Mailpit UI :8025"]
+    S -.->|"Enregistrement :8761"| E["Eureka :8761"]
+    N -.->|"Enregistrement :8761"| E
+    P -.->|"Enregistrement :8761"| E
+    C["Config Server :8888"] -.->|"Configuration"| S
+    C -.->|"Configuration"| N
+    K["Kafka :9092 (hérité, non utilisé par jalon 5)"]
+    style OB fill:#ebf3ff,stroke:#3671b8
+    style X fill:#fff0df,stroke:#c97b1b
+    style Q fill:#fff0df,stroke:#c97b1b
+    style DLQ fill:#ffe9e9,stroke:#b93f3f
+    style M fill:#e8f7f0,stroke:#28835d

@@ -1,0 +1,21 @@
+digraph A { compound=true; rankdir=TB; bgcolor="white"; dpi=130; nodesep=0.7; ranksep=0.9; fontname="Helvetica";
+ node [shape=box style="rounded,filled" fontname="Helvetica" fontsize=13 penwidth=2 margin="0.3,0.2"];
+ edge [fontname="Helvetica" fontsize=11 color="#37474F"];
+ FE [label="Front-end React\n:5173" fillcolor="#ECEFF1" color="#607D8B"];
+ GW [label=<<B>api-gateway</B><BR/>API Gateway<BR/><B>port 8080</B>> fillcolor="#C5CAE9" color="#3949AB" fontsize=14];
+ EU [label=<<B>discovery-server</B><BR/>Serveur Eureka<BR/><B>port 8761</B>> fillcolor="#FFE082" color="#F9A825" fontsize=14];
+ subgraph cluster_m { label="Services métier"; fontsize=15; style="rounded,dashed"; color="#90A4AE"; fontcolor="#455A64";
+  P [label=<<B>partner-service</B><BR/>Partenaires<BR/><B>port 8098</B>> fillcolor="#C8E6C9" color="#2E7D32"];
+  S [label=<<B>sales-service</B><BR/>Produits &amp; commandes<BR/><B>port 8099</B>> fillcolor="#BBDEFB" color="#1565C0"];
+  N [label=<<B>notification-service</B><BR/>E-mails de confirmation<BR/><B>port 8087</B>> fillcolor="#FFCCBC" color="#EF6C00"];
+ }
+ FE -> GW [penwidth=2];
+ GW -> P [label=" /api/partners/**" penwidth=2];
+ GW -> S [label=" /api/sales/**\l /api/orders/**\l" penwidth=2];
+ GW -> N [label=" /api/notifications/**" penwidth=2];
+ S -> P [style=dashed color="#C62828" fontcolor="#C62828" penwidth=2.5 label=" dépend de"];
+ S -> N [style=dashed color="#C62828" fontcolor="#C62828" penwidth=2.5 label=" dépend de"];
+ {rank=same; EU; GW}
+ GW -> EU [style=dotted color="#F9A825" penwidth=2 label=" découverte" constraint=false];
+ S -> EU [ltail=cluster_m style=dotted color="#F9A825" penwidth=2 label=" enregistrement\l des 3 services\l" constraint=false];
+}

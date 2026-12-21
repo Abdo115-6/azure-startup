@@ -1,0 +1,3 @@
+ALTER TABLE partners
+    ALTER COLUMN state TYPE INTEGER
+    USING state::INTEGER;
