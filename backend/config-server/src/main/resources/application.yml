@@ -10,5 +10,8 @@ spring:
     config:
       server:
         native:
-          # Shared configuration lives in backend/config-repo (override with CONFIG_REPO_PATH)
-          search-locations: ${CONFIG_REPO_PATH:file:./config-repo/,file:../config-repo/}
+          # Shared configuration lives in backend/config-repo. The candidate locations cover the
+          # usual working directories: backend/ (./config-repo), a service module (../config-repo)
+          # and the repository root, e.g. IntelliJ default (./backend/config-repo).
+          # Override with CONFIG_REPO_PATH (comma-separated list of file: locations).
+          search-locations: ${CONFIG_REPO_PATH:file:./config-repo/,file:../config-repo/,file:./backend/config-repo/}

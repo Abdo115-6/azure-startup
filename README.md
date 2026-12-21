@@ -76,7 +76,7 @@ SmartERP suit une architecture de microservices :
 | Données | PostgreSQL 17, Spring Data JPA, Flyway | Une base par service, `ddl-auto: validate` |
 | Événements | RabbitMQ 4.1 | Outbox transactionnelle, publisher confirms, DLQ |
 | Notifications | SMTP, Mailpit | Envoi et consultation des e-mails en local |
-| API / santé | Springdoc OpenAPI 3.0.3, Actuator | Swagger UI, `/actuator/health`, `info`, `metrics` |
+| API / santé | Springdoc OpenAPI 3.0.3, Actuator | Swagger UI, `/actuator/health`, `info`, `metrics`, `env` (valeurs masquées pour la preuve V3) |
 | Tests | JUnit 5, Mockito, Maven Wrapper | Tests unitaires et d'intégration par module |
 | Conteneurs | Docker Compose | PostgreSQL, RabbitMQ, Mailpit, Kafka, pgAdmin |
 | CI | Azure Pipelines / GitHub Actions | `mvnw clean verify` + publication d'artefact |
@@ -231,7 +231,7 @@ Le réacteur Maven contient **17 modules** : 13 services métier, la passerelle 
 | `notification-service` | 8087 | — | Consommation des confirmations de vente et e-mails | `/api/notifications/**` |
 | `common-lib` | — | — | Entité d'audit, JWT et exceptions partagés | — |
 
-Les numéros de port sont les valeurs locales par défaut ; `PORT`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD` et `EUREKA_URL` peuvent les remplacer selon la configuration du service. Les tables applicatives sont créées par Flyway et Hibernate est configuré en validation (`ddl-auto: validate`).
+Les numéros de port, les URLs de bases et les paramètres JPA/Flyway/RabbitMQ sont externalisés dans `backend/config-repo/<service>.yml` ; les fichiers `application.yml` locaux ne contiennent que le nom de l'application et l'import du Config Server. Les variables d'environnement (`PORT`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `EUREKA_URL`, `JWT_SECRET`, etc.) restent prioritaires pour surcharger ces valeurs. Les tables applicatives sont créées par Flyway et Hibernate est configuré en validation (`ddl-auto: validate`).
 
 ### Routes principales du Gateway (`api-gateway`)
 
@@ -362,7 +362,9 @@ Lancer chaque commande dans un terminal séparé, toujours depuis `backend/`. D�
 ./mvnw -pl api-gateway spring-boot:run
 ```
 
-Les imports Config Server des services sont optionnels (`optional:configserver:`). Si Config Server est absent, une application démarre avec ses valeurs locales ; vérifier ses logs et son enregistrement `UP` dans `http://localhost:8761` pour confirmer la configuration et la découverte.
+Chaque service ne conserve localement qu'un fichier d'amorçage (`spring.application.name` + `spring.config.import: configserver:${CONFIG_SERVER_URL:http://localhost:8888}`) : port, datasource, JPA, Flyway, RabbitMQ, SMTP, routes du Gateway, JWT et résilience sont chargés depuis `backend/config-repo/`. L'import n'est pas optionnel : si le Config Server n'est pas démarré, le service refuse de démarrer (preuve que la configuration vient bien du serveur).
+
+Le Config Server cherche le dépôt dans `./config-repo`, `../config-repo` et `./backend/config-repo` : il fonctionne donc lancé depuis `backend/` (Maven), depuis un module (`backend/config-server`, etc.) ou depuis la racine du dépôt (cas d'un lancement IntelliJ IDEA). Avant de démarrer les services, vérifier que `http://localhost:8888/auth-service/default` renvoie deux `propertySources` non vides (`auth-service.yml` et `application.yml`) ; si `propertySources` est vide, le Config Server a été lancé depuis un répertoire hors projet (utiliser `CONFIG_REPO_PATH` ou changer le *Working directory* de la configuration d'exécution).
 
 ### 11.4 Points de contrôle
 
@@ -370,6 +372,7 @@ Les imports Config Server des services sont optionnels (`optional:configserver:`
 | --- | --- |
 | Console Eureka | `http://localhost:8761` — toutes les instances doivent être `UP` |
 | Config Server | `http://localhost:8888/<nom-service>/default` (ex. `/sales-service/default`) |
+| Config chargée dans un service | `http://localhost:<port>/actuator/env` — les sources `configserver:file:../config-repo/<service>.yml` et `configserver:file:../config-repo/application.yml` doivent apparaître (valeurs masquées par `show-values: never`) ; `/actuator/health` expose aussi `clientConfigServer.propertySources` |
 | Gateway | `http://localhost:8080/api/...` — tout le trafic doit passer par `8080` |
 | Santé d'un service | `http://localhost:<port>/actuator/health` |
 | Swagger UI | `http://localhost:<port>/swagger-ui.html` (services équipés de Springdoc) |
@@ -412,7 +415,7 @@ Grille de contrôle (1ʳᵉ évaluation) : **10 points, 1 point par élément**,
 | **V1 — CRUD autonomes validés par Postman** | Opérations CRUD pleinement opérationnelles, validées uniquement au moyen d'une collection Postman structurée et pré-enregistrée (scénarios de test sauvegardés). | Collection `SmartERP-All-Services` + environnement local + assertions ; collections Jalon 5 et Jalon 6. | Lancer les services, exécuter la collection, capturer l'onglet **Test Results** vert. |
 | **V2 — Service Discovery** | Enregistrement dynamique et effectif de toutes les instances dans Eureka Server, nommage cohérent, statut `UP`. | `discovery-server` (`@EnableEurekaServer`) ; chaque service déclare `spring.application.name` et `eureka.client.service-url`. | Capture de `http://localhost:8761` avec toutes les instances `UP` + logs d'enregistrement. |
 | **V3 — Gateway & routage** | Routage dynamique via l'API Gateway ou statique avec équilibrage de charge (`Load Balancing`), validé par des requêtes Postman pré-enregistrées. | `api-gateway` : 13 routes `lb://`, CORS, découverte Eureka. | Exécuter les requêtes Postman via `http://localhost:8080` (pas les ports directs) et capturer les réponses. |
-| **V3 — Config Server** | Configurations externalisées et effectivement chargées depuis le Config Server ; fichiers et noms cohérents avec les services. | `config-server` en profil `native` ; `config-repo/application.yml` + un fichier par service ; `sales-service.yml` porte la configuration Resilience4j. | Démarrer Config Server + un service, appeler `/actuator/env` (ou lire le log « Located property source ») et modifier une valeur du `config-repo` pour prouver le chargement. |
+| **V3 — Config Server** | Configurations externalisées et effectivement chargées depuis le Config Server ; fichiers et noms cohérents avec les services. | `config-server` en profil `native` ; `config-repo/application.yml` (Eureka, Hikari, Actuator, JWT, Springdoc) + un fichier par service client (port, datasource, JPA, Flyway, RabbitMQ, SMTP, routes Gateway, Resilience4j). Les `application.yml` locaux ne gardent que le nom et l'import `configserver:` (non optionnel) ; `/actuator/env` est exposé avec valeurs masquées. | Démarrer Config Server + un service, appeler `http://localhost:<port>/actuator/env` (sources `configserver:file:../config-repo/<service>.yml` et `.../application.yml`), lire le log « Located property source » ou `clientConfigServer.propertySources` dans `/actuator/health`, puis modifier une valeur du `config-repo` (ex. `limit-for-period` de `sales-service.yml`) et redémarrer le service pour prouver le chargement. |
 | **V4 — Clients OpenFeign typés** | Clients Feign fortement typés avec DTO dédiés, validation préalable des références distantes et cohérence lors des créations inter-services. | `PartnerClient` (sales, procurement), `ProductClient` (sales), `SalesDashboardClient` / `AccountingClient` / `InventoryClient` (analytics) ; DTO `PartnerDto`, `ProductDto`, métriques ; validation stricte à la création, 404/400/503. | Postman : création valide, partenaire inexistant (404), partenaire suspendu (400), stock insuffisant (400), dépendance indisponible (503). |
 | **V4 — Agrégation & consultation enrichie** | Endpoints de consultation retournant un DTO composé (données agrégées depuis d'autres services via Feign), validés par les requêtes Postman. | `GET /api/analytics/dashboard?currency=USD` (ventes + comptabilité + stock) ; `GET /api/orders/{id}/detail` (partenaire + produit + commande) ; `GET /api/procurement/orders/{id}/details` (fournisseur + lignes). | Postman : réponse nominale avec les blocs distants renseignés, puis source coupée → `UNAVAILABLE`/`null` sans erreur 500. |
 | **V5 — Broker & notification** | Broker de messages (RabbitMQ/Kafka) et service de notification des opérations ; implémentation conforme `Publisher` et `Consumer`. | Outbox `sales_notification_outbox`, `SalesOutboxPublisher`, topologie RabbitMQ (exchange, file durable, DLX, DLQ), `NotificationConsumer` (`@RabbitListener`), `NotificationEmailService` (SMTP). | Capture de l'exchange/file RabbitMQ et logs publisher/consumer. Kafka est présent mais non utilisé par l'application. |
@@ -437,8 +440,9 @@ Grille de contrôle (1ʳᵉ évaluation) : **10 points, 1 point par élément**,
 - `accounting-service` stocke des écritures typées et calcule les totaux par devise ; il n'implémente pas encore un grand livre comptable complet.
 - `ProductClient` de `sales-service` cible `sales-service` lui-même ; l'override `PRODUCT_FEIGN_URL` permet de démontrer une panne produit indépendante.
 - Kafka est démarré par Docker Compose mais n'est utilisé par aucun producteur/consommateur applicatif.
-- `config-repo` ne contient de configuration réellement spécifique que pour `sales-service` ; les autres fichiers sont des emplacements à compléter.
-- La configuration de résilience (Resilience4j) est chargée depuis `config-repo/sales-service.yml` : le Config Server doit être démarré (ou les valeurs reportées localement) pour la démonstration V6.
+- La configuration est entièrement externalisée dans `backend/config-repo/` (fichier partagé `application.yml` + un fichier par service client, y compris `api-gateway.yml` et `notification-service.yml`). Les `application.yml` locaux ne contiennent plus que le nom de l'application et l'import `configserver:` non optionnel : le Config Server doit donc être démarré avant les services et le Gateway.
+- `/actuator/env` est exposé pour la preuve V3 avec `management.endpoint.env.show-values: never` : les noms des sources et des propriétés sont visibles, mais les valeurs (secret JWT, mots de passe) sont masquées. Pour un déploiement réel, restreindre ou désactiver cet endpoint.
+- La résilience (Resilience4j) et les timeouts Feign sont chargés depuis `config-repo/sales-service.yml` : sans Config Server, `sales-service` ne démarre pas.
 - Le frontend React (`http://localhost:5173`) est prévu par le rapport mais n'est pas présent dans ce dépôt : le CORS du Gateway est déjà configuré pour cette origine.
 
 ---

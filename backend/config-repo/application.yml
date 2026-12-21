@@ -1,10 +1,7 @@
-# Shared by every service that imports the config server
-eureka:
-  client:
-    service-url:
-      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
-  instance:
-    prefer-ip-address: true
+# Shared configuration served by config-server to every client
+# (backend/config-repo/application.yml).
+# Each service keeps only a bootstrap application.yml (application name +
+# spring.config.import); all other settings live in this repository.
 
 spring:
   datasource:
@@ -14,17 +11,32 @@ spring:
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
 
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,env
   endpoint:
     health:
       show-details: always
+    env:
+      # Lets /actuator/env show the property source names (e.g. configService:...)
+      # without exposing secret values.
+      show-values: never
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
 
 smarterp:
   jwt:
     secret: ${JWT_SECRET:change-me-to-a-long-random-secret-of-at-least-32-bytes}
-    access-token-validity: 15m
-    refresh-token-validity: 7d
+    access-token-validity: ${JWT_ACCESS_TOKEN_VALIDITY:15m}
+    refresh-token-validity: ${JWT_REFRESH_TOKEN_VALIDITY:7d}
